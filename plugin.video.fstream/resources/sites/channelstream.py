@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fstream https://github.com/Kodi-fstream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 # Arias800
 import re
 import time
@@ -17,8 +17,7 @@ from resources.lib.parser import cParser
 from resources.lib.util import Quote, urlHostName
 
 from datetime import datetime, timedelta
-
-HEURE_HIVER = False
+from default import HEURE_HIVER
 
 
 SITE_IDENTIFIER = 'channelstream'
@@ -95,7 +94,7 @@ def showTV():
     sUrl = oInputParameterHandler.getValue('siteUrl')
 
     chaines = [1, 4, 39, 5, 6, 37, 7, 8, 18, 19, 9, 24, 2, 3, 10, 11, 12, 13, 14, 15, 16, 31, 32, 33, 34, 35, 36]
-    
+
     # if 'sport' in sUrl:
     #     chaines = [1, 4, 21, 20, 5, 6, 7, 8, 18, 19, 9, 2, 3, 10, 11, 12, 13, 14, 15, 16, 22, 23, 24, 25, 26, 27, 28, 37, 31, 32, 33, 34, 35, 36]
     # else: # Chaines ciné
@@ -251,7 +250,7 @@ def showHoster():
 
     for entry in aResult[1]:
         oOutputParameterHandler = cOutputParameterHandler()
-        
+
         iframeURL1 = entry[2]
         canal = entry[1]
         sMovieTitle = sTitle
@@ -304,20 +303,20 @@ def showHoster():
 
         if aResult2[0]:
             iframeURL1 = aResult2[1][0]
-    
+
             if 'cloudstream' in iframeURL1:
                 sHosterUrl = getHosterWigistream(iframeURL1, sUrl)
-    
+
             if not sHosterUrl:
                 oRequestHandler = cRequestHandler(iframeURL1)
                 oRequestHandler.setTimeout(2)
                 oRequestHandler.addHeaderEntry('User-Agent', UA)
                 sHtmlContent = oRequestHandler.request()
-    
+
                 oParser = cParser()
                 sPattern = '<iframe.+?src="([^"]+)'
                 aResult2 = oParser.parse(sHtmlContent, sPattern)
-    
+
                 if aResult2[0]:
                     urlHoster = aResult2[1][0]
                     if 'primetubsub' in urlHoster or 'sportcast' in urlHoster:
@@ -401,7 +400,7 @@ def getHosterPrimetubsub(url, referer):
 
 # Traitement générique
 def getHosterIframe(url, referer):
-    
+
     if 'youtube.com' in url:
         return None
 
@@ -416,12 +415,12 @@ def getHosterIframe(url, referer):
         return False
 
     # import xbmcvfs
-    # f = xbmcvfs.File('special://userdata/addon_data/plugin.video.fstream/test.txt','w')
+    # f = xbmcvfs.File('special://userdata/addon_data/plugin.video.vstream/test.txt','w')
     # f.write(sHtmlContent)
     # f.close()
-    
+
     referer = oRequestHandler.getRealUrl()
-    
+
     sPattern = '(\s*eval\s*\(\s*function(?:.|\s)+?{}\)\))'
     aResult = re.findall(sPattern, sHtmlContent)
     if aResult:
@@ -444,7 +443,7 @@ def getHosterIframe(url, referer):
                     return code + '|Referer=' + referer
             except Exception as e:
                 pass
-    
+
     sPattern = '<iframe.+?src=["\']([^"\']+)["\']'
     aResult = re.findall(sPattern, sHtmlContent)
     if aResult:
@@ -506,5 +505,3 @@ def getHosterIframe(url, referer):
         return sHosterUrl + '|referer=' + referer
 
     return False
-
-

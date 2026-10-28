@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 import re
 # import time
 # import datetime
@@ -93,7 +93,7 @@ def load():
 
     # oOutputParameterHandler.addParameter('siteUrl', SPORT_GENRES[0])
     # oGui.addDir(SITE_IDENTIFIER, SPORT_GENRES[1], 'Par genres', 'genre_sport.png', oOutputParameterHandler)
-    
+
     # oOutputParameterHandler.addParameter('siteUrl', SPORT_LIVE[0])
     # oGui.addDir(SITE_IDENTIFIER, SPORT_LIVE[1], 'En cours', 'replay.png', oOutputParameterHandler)
 
@@ -124,7 +124,7 @@ def showGenresTV():
     oGui = cGui()
     oInputParameterHandler = cInputParameterHandler()
     sUrl = oInputParameterHandler.getValue('siteUrl')
-    
+
     if 'sport' in sUrl:
         chaines = channelsSport
     elif 'doc' in sUrl:
@@ -164,12 +164,12 @@ def showTV():
     oOutputParameterHandler = cOutputParameterHandler()
     for channel in sorted(links['channels'], key=channelSort):
         sTitle = channel['name']
-        
+
         if ('!' in sGenreTitle and sGenreTitle.replace('!', '') == sTitle) or sGenreTitle in sTitle.replace(' ', ''):
-            
+
             if 'PPV' in sTitle:
                 continue
-            
+
             sDesc = sTitle
             # EPG
 #             sDesc = epgs.get(sTitle)
@@ -189,12 +189,12 @@ def showTV():
 #                         sDesc = '%s - %s' % (current.get('title', ''), current.get('desc', ''))
 #                         sDesc = ('%s - %s') % (sDate, sDesc)
 #                 epgs[sTitle] = sDesc
-            
+
             sDisplayTitle = sTitle
             source = channel.get('source', '')
             quality = channel.get('quality', '')
             sDisplayTitle += ' [%s %s]' % (source.capitalize() if source else '', quality if quality else '')
-            
+
             sHostUrl = 'stream/' + channel['id']
             sLogo = channel['logo']
             if not sLogo:
@@ -217,7 +217,7 @@ def showSports():
     links = oRequestHandler.request(jsonDecode=True)
 
     oOutputParameterHandler = cOutputParameterHandler()
-    
+
     for sports in links['events']:
 #        sSportGenre = sports['sport']
         # if sSportGenre != sGenreTitle:
@@ -255,7 +255,7 @@ def showLinks():
             lang = link['language']
             isHD = link['hd']
             sHostUrl = link['embedUrl']
-    
+
             oOutputParameterHandler.addParameter('siteUrl', sHostUrl)
             oOutputParameterHandler.addParameter('sMovieTitle', sTitle)
             sDisplayTitle = '%s [%s] (%s)' % (sTitle, 'HD' if isHD else '', lang)
@@ -308,7 +308,7 @@ def showHoster():
             oHosterGui.showHoster(oGui, oHoster, sHosterUrl, sThumb)
 
     oGui.setEndOfDirectory()
-    
+
 
 def getWithGrant(sUrl):
     data = ''
@@ -342,4 +342,3 @@ def getWithGrant(sUrl):
             except:
                 pass
     return data
-

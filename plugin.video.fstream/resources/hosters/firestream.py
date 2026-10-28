@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 from resources.lib.handler.requestHandler import cRequestHandler
 from resources.lib.parser import cParser
 from resources.hosters.hoster import iHoster
@@ -37,7 +37,7 @@ class cHoster(iHoster):
             host = self.__getHost(self._url)
             id = self.__getId(self._url)
             url = "https://" + host + "/api/videos/" + id + "/resolve"
-            
+
             oRequest = cRequestHandler(url)
             oRequest.setRequestType(1)
             oRequest.addHeaderEntry('User-Agent', UA)
@@ -45,15 +45,15 @@ class cHoster(iHoster):
             oRequest.addHeaderEntry('Origin', "https://" + host)
             oRequest.addHeaderEntry('Accept', 'application/json, text/plain, */*')
             oRequest.addHeaderEntry('Content-Type', 'application/json;charset=utf-8')
-            
+
             post_data = {"blob": aResult[1][0]}
             oRequest.addParametersLine(json.dumps(post_data))
-            
+
             json_response = oRequest.request()
-            
+
             if json_response:
                 result = json.loads(json_response)
-                
+
                 if 'signedVideoUrl' in result:
                     api_call = result['signedVideoUrl']# + '|User-Agent=' + UA + "&Referer=" + self._url + "&Origin=" + "https://" + host
 

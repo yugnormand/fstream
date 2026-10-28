@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fstream https://github.com/Kodi-fstream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 import re
 
 from resources.lib.comaddon import siteManager
@@ -93,10 +93,10 @@ def showMovieGenres():
     oGui = cGui()
 
     liste = [['Action', 'action'], ['Animation', 'animation'], ['Arts martiaux', 'arts-martiaux'], ['Aventure', 'aventure'], ['Biopic', 'biopic'],
-             ['Comédie', 'comedie'], ['Crime', 'crime'], ['Documentaire', 'documentaire'], ['Drame', 'drame'], ['Familial', 'famille'],
-             ['Fantastique', 'fantastique'], ['Guerre', 'guerre'], ['Histoire', 'historique'], ['Horreur', 'horreur'],
-             ['Policier', 'policier'], ['Romance', 'romance'], ['Science-Fiction', 'science-fiction'],
-             ['Thriller', 'thriller'], ['Western', 'western']]
+                ['Comédie', 'comedie'], ['Crime', 'crime'], ['Documentaire', 'documentaire'], ['Drame', 'drame'], ['Familial', 'famille'],
+                ['Fantastique', 'fantastique'], ['Guerre', 'guerre'], ['Histoire', 'historique'], ['Horreur', 'horreur'],
+                ['Policier', 'policier'], ['Romance', 'romance'], ['Science-Fiction', 'science-fiction'],
+                ['Thriller', 'thriller'], ['Western', 'western']]
 
     oOutputParameterHandler = cOutputParameterHandler()
     for sTitle, sUrl in liste:
@@ -110,10 +110,10 @@ def showSerieGenres():
     oGui = cGui()
 
     liste = [['Action', 'action'], ['Animation', 'animation'], ['Aventure', 'aventure'],
-             ['Comédie', 'comedie'], ['Documentaire', 'documentaire'], ['Drame', 'drame'],
-             ['Familial', 'familial'], ['Fantastique', 'fantastique'], ['Guerre', 'war'], ['Horreur', 'horreur'], ['Enfants', 'kids'],
-             ['Policier', 'crime'], ['Romance', 'romance'], ['Science-Fiction', 'science_fiction'],
-             ['Talk', 'talk'], ['Télé réalité', 'reality'], ['Thriller', 'thriller'], ['Western', 'western']]
+                ['Comédie', 'comedie'], ['Documentaire', 'documentaire'], ['Drame', 'drame'],
+                ['Familial', 'familial'], ['Fantastique', 'fantastique'], ['Guerre', 'war'], ['Horreur', 'horreur'], ['Enfants', 'kids'],
+                ['Policier', 'crime'], ['Romance', 'romance'], ['Science-Fiction', 'science_fiction'],
+                ['Talk', 'talk'], ['Télé réalité', 'reality'], ['Thriller', 'thriller'], ['Western', 'western']]
 
     oOutputParameterHandler = cOutputParameterHandler()
     for sTitle, sUrl in liste:
@@ -187,11 +187,11 @@ def showMovies(sSearch=''):
 
             if not 'http' in sThumb:
                 sThumb = URL_MAIN[:-1] + sThumb
-            
+
             oOutputParameterHandler.addParameter('siteUrl', sUrl)
             oOutputParameterHandler.addParameter('sThumb', sThumb)
             oOutputParameterHandler.addParameter('sMovieTitle', sTitle)
-            
+
             if bShow:
                 oGui.addTV(SITE_IDENTIFIER, 'showSaisons', sTitle, '', sThumb, '', oOutputParameterHandler)
             elif bAnime:
@@ -282,7 +282,7 @@ def showEpisodes():
     aResult = oParser.parse(sHtmlContent, sPattern)
 
     if aResult[0]:
-        
+
         oOutputParameterHandler = cOutputParameterHandler()
         for aEntry in aResult[1]:
             sUrl = aEntry[0]
@@ -321,12 +321,35 @@ def showMovieHosters():
         oHosterGui = cHosterGui()
         for aEntry in aResult[1]:
             sHosterUrl = aEntry[0]
-            sHosterName = aEntry[1]
 
+            # redirection
+            if '.php?' in sHosterUrl:
+                url, params = sHosterUrl.split('?')
+                key, value = re.split('=|:', params)
+
+                oRequestHandler = cRequestHandler(sHosterUrl)
+                oRequestHandler.setRequestType(1)
+                oRequestHandler.addParameters(key, value)
+                oRequestHandler.addHeaderEntry('Content-Type', 'application/x-www-form-urlencoded')
+                sHtmlContent = oRequestHandler.request()
+                realUrl = oRequestHandler.getRealUrl()
+
+                if sHtmlContent:
+                    if 'ID manquant' not in sHtmlContent and 'Aucun ID' not in sHtmlContent:
+                        if 'Video unavailable' not in sHtmlContent:
+                            oHosterGui = cHosterGui()
+                            oHoster = oHosterGui.checkHoster(realUrl)
+                            if oHoster:
+                                oHoster.setDisplayName(sMovieTitle)
+                                oHoster.setFileName(sMovieTitle)
+                                oHosterGui.showHoster(oGui, oHoster, realUrl, sThumb)
+                continue
+
+            sHosterName = aEntry[1]
             oHoster = oHosterGui.checkHoster(sHosterName)
             if oHoster:
                 oHoster.setDisplayName(sMovieTitle)
                 oHoster.setFileName(sMovieTitle)
                 oHosterGui.showHoster(oGui, oHoster, sHosterUrl, sThumb)
-            
+
     oGui.setEndOfDirectory()

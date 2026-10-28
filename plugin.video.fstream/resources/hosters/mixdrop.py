@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 import re
 import urllib.parse
 from resources.lib.handler.requestHandler import cRequestHandler
@@ -42,7 +42,7 @@ class cHoster(iHoster):
         oRequest.addHeaderEntry('User-Agent', UA)
         oRequest.addHeaderEntry('Cookie', 'hds2=1')
         sHtmlContent = oRequest.request()
-        
+
         # Capture obligatoire de l'URL finale si Mixdrop a fait une redirection HTTP (301/302)
         try:
             real_url = oRequest.getRealUrl()
@@ -91,7 +91,7 @@ class cHoster(iHoster):
             if api_call:
                 # --- DÉTECTION AUTONOME DU DOMAINE ACTIF (Inspiré par Gujal00) ---
                 active_domain = ''
-                
+
                 # A. Recherche prioritaire dans les balises canoniques ou OpenGraph du HTML
                 r_domain = oParser.parse(sHtmlContent, r'(?:canonical|og:url)[^>]+(?:href|content)\s*=\s*["\']https?://([^/"\']+)')
                 if r_domain[0]:
@@ -112,12 +112,12 @@ class cHoster(iHoster):
 
                 # Construction du lien final avec en-têtes parfaitement synchronisés
                 api_call = '{0}|Referer={1}&Origin={2}&User-Agent={3}'.format(
-                    api_call, 
-                    referer_url, 
-                    origin_url, 
+                    api_call,
+                    referer_url,
+                    origin_url,
                     UA
                 )
-                
+
                 return True, api_call
 
         return False, False

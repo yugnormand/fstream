@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 import re
 import json
 
@@ -186,8 +186,8 @@ def showMovieGenres():
 
     liste = []
     listegenre = ['action', 'animation', 'arts+martiaux', 'aventure', 'biopic', 'comedie', 'drame', 'documentaire',
-                  'epouvante-horreur', 'espionnage', 'famille', 'fantastique', 'guerre', 'historique', 'policier',
-                  'romance', 'science-fiction', 'thriller', 'western']
+                    'epouvante-horreur', 'espionnage', 'famille', 'fantastique', 'guerre', 'historique', 'policier',
+                    'romance', 'science-fiction', 'thriller', 'western']
 
     for igenre in listegenre:
         liste.append([igenre.capitalize().replace('+',' '), 'xfsearch/genre-1/' + igenre + '/'])
@@ -236,11 +236,11 @@ def showSerieGenres():
     oGui = cGui()
 
     liste = [['Action', 'action-serie'], ['Animation', 'animation-serie'], ['Aventure', 'aventure-series'],
-             ['Biopic', 'serie-biopic'], ['Comédie', 'comedie-serie'], ['Documentaire', 'documentaire-serie'], ['Drame', 'drame-serie'],
-             ['Famille', 'familles-series'], ['Fantastique', 'fantastique-series'], ['Historique', 'serie-historiques'],
-             ['Horreur', 'horreur-serie'], ['Judiciaire', 'judiciare-series'], ['K-Drama', 'k-drama'], ['Médical', 'medical-series'],
-             ['Policier', 'policier-series'], ['Romance', 'romance-series'], ['Science-fiction', 'science-fiction-series'],
-             ['Thriller', 'thriller-series'], ['Western', 'western-series']]
+                ['Biopic', 'serie-biopic'], ['Comédie', 'comedie-serie'], ['Documentaire', 'documentaire-serie'], ['Drame', 'drame-serie'],
+                ['Famille', 'familles-series'], ['Fantastique', 'fantastique-series'], ['Historique', 'serie-historiques'],
+                ['Horreur', 'horreur-serie'], ['Judiciaire', 'judiciare-series'], ['K-Drama', 'k-drama'], ['Médical', 'medical-series'],
+                ['Policier', 'policier-series'], ['Romance', 'romance-series'], ['Science-fiction', 'science-fiction-series'],
+                ['Thriller', 'thriller-series'], ['Western', 'western-series']]
 
     oOutputParameterHandler = cOutputParameterHandler()
     for sTitle, sUrl in liste:
@@ -253,9 +253,9 @@ def showSerieGenres():
 def showSerieDiffuseurs():
     oGui = cGui()
     liste = [['Amazon Prime', 1024, 's-tv/serie-amazon-prime-videos'],
-             ['Apple TV', 2552, 's-tv/series-apple-tv/'],
-             ['Disney+', 2739, 's-tv/series-disney-plus/'],
-             ['Netflix', 213, 's-tv/netflix-series-']]
+                ['Apple TV', 2552, 's-tv/series-apple-tv/'],
+                ['Disney+', 2739, 's-tv/series-disney-plus/'],
+                ['Netflix', 213, 's-tv/netflix-series-']]
 
     oInputParameterHandler = cInputParameterHandler()
     sUrl = oInputParameterHandler.getValue('siteUrl')

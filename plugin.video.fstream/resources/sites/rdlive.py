@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 
 from datetime import datetime
 import json
@@ -49,15 +49,15 @@ def get_sports_list():
         'Cycling': '34', 'Horse racing': '35', 'eSports': '36',
         'Winter Sports': '37', 'Kabaddi': '42',
     }
-    
+
     try:
         oRequestHandler = cRequestHandler(URL_MAIN + 'assets/sports-feed.json')
         sHtmlContent = oRequestHandler.request()
         data = json.loads(sHtmlContent)
-        
+
         # Collecter tous les sports uniques
         unique_sports = {}  # Dict pour éviter les doublons: {nom_sport: sport_id}
-        
+
         if isinstance(data, list):
             for event in data:
                 if isinstance(event, dict) and 's' in event:
@@ -67,13 +67,13 @@ def get_sports_list():
                         sport_id = flashscore_sports[sport_name]
                         if sport_name not in unique_sports:
                             unique_sports[sport_name] = sport_id
-        
+
         # Convertir en liste de tuples triée
         sports = sorted([(name, sport_id) for name, sport_id in unique_sports.items()])
-        
+
         # Retourner les sports trouvés
         return sports
-    
+
     except Exception:
         # En cas d'erreur, retourner toute la liste
         return sorted([(name, sport_id) for name, sport_id in flashscore_sports.items()])
@@ -83,10 +83,10 @@ def showGenres():
     oGui = cGui()
     oInputParameterHandler = cInputParameterHandler()
     sUrl = oInputParameterHandler.getValue('siteUrl')
-    
+
     # Récupérer la liste dynamique des genres
     genres = get_sports_list()
-    
+
     oOutputParameterHandler = cOutputParameterHandler()
     for title, sport_id in genres:
         sGenreUrl = sUrl % sport_id
@@ -106,24 +106,24 @@ def get_api_match_ids(sSportName):
     try:
         # Mapper le nom du sport au slug utilisé dans l'API (minuscules)
         sport_slug = sSportName.lower()
-        
+
         # Récupérer la date du jour au format YYYY-MM-DD
         today = datetime.now().strftime('%Y-%m-%d')
-        
+
         # Appeler l'API rdaily.live
         api_url = URL_MAIN + 'api/v1/%s/%s' % (sport_slug, today)
         oRequestHandler = cRequestHandler(api_url)
         response = oRequestHandler.request()
-        
+
         # Parser la réponse JSON
         data = json.loads(response)
-        
+
         # Extraire les IDs des matchs (adapter selon la structure réelle de l'API)
         match_ids = []
         for match in data['items']:
             match_ids.append(match.get('match_id', '').replace('FS:', ''))
         return match_ids
-    
+
     except Exception:
         # En cas d'erreur, retourner une liste vide (tous les matchs seront affichés)
         return []
@@ -137,37 +137,37 @@ def showMovies(sSearch=''):
 
     oRequestHandler = cRequestHandler(sUrl)
     sHtmlContent = oRequestHandler.request()
-    
+
     matches = parse_feed(sHtmlContent)
-    
+
     # Récupérer les IDs des matchs présents dans l'API rdaily.live
     api_match_ids = get_api_match_ids(sSportName)
-    
+
     # Filtrer les matchs pour ne garder que ceux présents dans l'API
     if api_match_ids:
         matches = [m for m in matches if m.get('AA', '') in api_match_ids]
-    
+
     # Trier les matchs à venir par heure de début
     matches.sort(key=lambda m: int(m.get('AD', '0')))
-    
+
     # meu pour recharger la liste
     sDecoColor = addon().getSetting('deco_color')
     oOutputParameterHandler = cOutputParameterHandler()
     oOutputParameterHandler.addParameter('siteUrl', sUrl)
     oOutputParameterHandler.addParameter('sMovieTitle', sSportName)
     oGui.addDir(SITE_IDENTIFIER, 'showMovies', '[COLOR %s]Recharger la liste[/COLOR]' % sDecoColor, 'Synchro.png', oOutputParameterHandler, 'Recharger la liste')
-    
+
     # Afficher les matchs
     for match in matches:
         try:
             match_id = match.get('AA', '')  # AA = match ID
-            
+
             # Construire le titre avec les noms des joueurs/équipes
             player1 = match.get('CX', '')       # CX = 1er joueur/équipe
             player2 = match.get('AF', '')       # AF = 2e joueur/équipe
             tournament = match.get('ZA', '')    # ZA = tournoi
             sDisplayTitle = '%s / %s' % (player1, player2)
-            
+
             # Construire le statut
             status = int(match.get('AB', '0'))
             status_text = '[COLOR limegreen] - EN COURS[/COLOR]' if status == 2 else ''
@@ -178,12 +178,12 @@ def showMovies(sSearch=''):
                 dt = datetime.fromtimestamp(start_time)
                 time_str = dt.strftime('%H:%M')
                 sDisplayTitle = '%s - %s' % (time_str, sDisplayTitle)
-            
+
 
             if tournament:
                 sDisplayTitle += '[COLOR grey] [%s][/COLOR]' % tournament.split(',')[0]
             sDesc = sDisplayTitle
-              
+
             if status_text:
                 sDisplayTitle += status_text
 
@@ -197,9 +197,9 @@ def showMovies(sSearch=''):
             oOutputParameterHandler.addParameter('sMovieTitle', sDisplayTitle)
             oOutputParameterHandler.addParameter('sDesc', sDesc)
             oOutputParameterHandler.addParameter('sThumb', sThumb)
-            
+
             oGui.addMisc(SITE_IDENTIFIER, 'showLive', sDisplayTitle, sIcon, sIcon, sDesc, oOutputParameterHandler)
-        
+
         except Exception:
             continue
 
@@ -234,7 +234,7 @@ def showLive():
     matches = formatData(sInfoContent)
     sThumb = matches.get('DEI', 'sport.png')
     oHoster = cHosterGui().checkHoster('.m3u8')
-    
+
     # Afficher les URLs de streaming disponibles par chaine
     URL_LINK = siteManager().getDefaultProperty(SITE_IDENTIFIER, 'url_link')
     for aEntry in data.get('custom_urls', []):
@@ -255,7 +255,7 @@ def formatData(block, fields = {}):
         if "÷" in item:
             key, value = item.split("÷", 1)
             fields[key] = value
-    
+
     return fields
 
 def parse_feed(data):
@@ -266,43 +266,43 @@ def parse_feed(data):
     """
     all_matches = []
     fields = {}
-    
+
     # Parser le feed avec les séparateurs ~ et ¬ et ÷
     for block in data.split("~"):
         fields = formatData(block, fields)
-        
+
         if "AA" in fields:  # AA = match ID
             all_matches.append(fields)
             fields = {}
-    
+
     # Filtrer et trier les matchs pertinents des 3 prochaines heures
     now = time.time()  # Heure actuelle en timestamp Unix
     window_hours = 3
     window_seconds = window_hours * 3600
-    
+
     matches = []
     heure_start = now - window_seconds
     heure_end = now + window_seconds
-    
+
     for match in all_matches:
         try:
             status = int(match.get('AB', '0'))  # AB = statut du match
-            
+
             if status == 2:
                 # Matchs en cours
                 matches.append(match)
-            
+
             elif status == 1:
                 # Matchs à venir
                 start_time = int(match.get('AD', '0'))  # AD = heure prévue (Unix timestamp)
-                
+
                 # Garder seulement les matchs qui commencent dans les 3 prochaines heures
                 if start_time > heure_start and start_time <= heure_end:
                     matches.append(match)
-        
+
         except (ValueError, TypeError):
             # Ignorer les entrées mal formatées
             continue
-    
+
     # Retourner les matchs pertinents : en cours et les prochains
     return matches

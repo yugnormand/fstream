@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # https://vidzi.tv/xxx.html
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 
 from resources.lib.handler.requestHandler import cRequestHandler
 from resources.lib.parser import cParser
@@ -28,9 +28,9 @@ class cHoster(iHoster):
 
         oRequest = cRequestHandler(self._url)
         oRequest.addHeaderEntry('User-Agent', UA)
-        
+
         sHtmlContent = oRequest.request()
-        
+
         oParser = cParser()
 
         # essai un unpack
@@ -46,7 +46,7 @@ class cHoster(iHoster):
                     api_call = aResult[1][0] + '|Referer=' + self._url
             except:
                 pass
-            
+
             if not api_call:
                 # unpack manuel en cas d'erreur
                 sPattern = 'div\|data\|(\d+)\|(\d+).+?contextMenu\|(\d+)\|(\d+)\|([^\|]+)\|mp4\|.+?sp\|([^\|]+)\|(.+?)\|m3u8\|master\|([^\|]+)\|([^\|]+)'
@@ -54,11 +54,11 @@ class cHoster(iHoster):
                 if aResult[0]:
                     p = aResult[1][0]
                     hashCode = p[6]
-                    
+
                     if '|' in hashCode:
                         hashCode = hashCode.split('|')
                         hashCode = '-'.join(hashCode[::-1])
-                    
+
                     api_call = 'https://%s.vidzy.org/%s/%02d/%05d/%s/master.m3u8?t=%s&s=%s&e=%s&f=%s&i=0.0&sp=0' % (p[4], p[8], int(p[3]), int(p[2]), p[7], hashCode, p[0], p[5], p[1])
 
         # New method ?
@@ -73,7 +73,7 @@ class cHoster(iHoster):
                 #VSlog(api_call)
 
         if api_call:
-            api_call = api_call + '|User-Agent=' + UA + '&referer=https://' + self.__getHost(self._url)
+            api_call += '|User-Agent=' + UA + '&Referer=https://' + host
             #api_call = api_call + '&Cookie=' + cookies
             return True, api_call
 
@@ -85,10 +85,10 @@ def decode_source(blob, host, dec):
     # the player keeps the source reversed, xored and base64 encoded, with
     # the xor key seeded from the hostname the page is served from, so the
     # seed has to be taken from the host instead of being hardcoded
-    
+
     if len(blob) % 4 != 0:
         blob += '=' * (-len(blob) % 4)
-        
+
     seed = 0
     for c in host:
         seed = (seed + ord(c)) & 255

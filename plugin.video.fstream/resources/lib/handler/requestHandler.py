@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 #
 from requests import post, Session, Request, RequestException, ConnectionError
 from resources.lib.comaddon import addon, dialog, VSlog, VSPath, isMatrix
@@ -279,7 +279,7 @@ class cRequestHandler:
                     urlHost = self.__sRealUrl
                     if self.__sUrl != self.__sRealUrl: # On tente sur l'adresse réelle
                         self.__sUrl = self.__sRealUrl
-                        return self.__callRequest(jsonDecode, paramGet)
+                        return self.__callRequest(jsonDecode, False)
 
                     # tenter par CloudScraper
                     if not self.cloudScraper:

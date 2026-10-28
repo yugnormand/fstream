@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Code de depart par AnthonyBloomer
-# Modif pour fstream
-# https://github.com/Kodi-fstream/venom-xbmc-addons/
+# Modif pour vStream
+# https://github.com/Kodi-vStream/venom-xbmc-addons/
 import re
 import string
 import xbmcvfs
@@ -59,7 +59,7 @@ class cTMDb:
 
     URL = 'https://api.themoviedb.org/%d/'
     URL_TRAILER = 'plugin://plugin.video.youtube/play/?video_id=%s' # ancien : 'plugin://plugin.video.youtube/?action=play_video&videoid=%s'
-    CACHE = 'special://home/userdata/addon_data/plugin.video.fstream/video_cache.db'
+    CACHE = 'special://home/userdata/addon_data/plugin.video.vstream/video_cache.db'
     TMDB_CACHE_SCHEMA = 2
     LOGO_TMDB_SIZE = 'original'
 
@@ -137,7 +137,7 @@ class cTMDb:
         if stored < self.TMDB_CACHE_SCHEMA:
             if self.purge_cache(log=False):
                 self.ADDON.setSetting('tmdb_cache_schema', str(self.TMDB_CACHE_SCHEMA))
-                VSlog("fstream TMDB : Purge automatique du cache exécutée (mise à jour du schéma %s -> %s)" % (stored, self.TMDB_CACHE_SCHEMA))
+                VSlog("VSTREAM TMDB : Purge automatique du cache exécutée (mise à jour du schéma %s -> %s)" % (stored, self.TMDB_CACHE_SCHEMA))
 
     def __createdb(self, dropTable=''):
         try:
@@ -349,8 +349,8 @@ class cTMDb:
                 import qrcode
                 from resources.lib.librecaptcha.gui import cInputWindowYesNo
                 qr = qrcode.make(url + result['request_token'])
-                qr.save(VSPath('special://home/userdata/addon_data/plugin.video.fstream/qrcode.png'), scale=5)
-                oSolver = cInputWindowYesNo(captcha='special://home/userdata/addon_data/plugin.video.fstream/qrcode.png', msg="Scanner le QRCode pour acceder au lien d'autorisation", roundnum=1)
+                qr.save(VSPath('special://home/userdata/addon_data/plugin.video.vstream/qrcode.png'), scale=5)
+                oSolver = cInputWindowYesNo(captcha='special://home/userdata/addon_data/plugin.video.vstream/qrcode.png', msg="Scanner le QRCode pour acceder au lien d'autorisation", roundnum=1)
                 retArg = oSolver.get()
                 if retArg == "N":
                     return False
@@ -436,15 +436,18 @@ class cTMDb:
                     movie = meta['results'][0]
 
                 else:
+                    # tri par date de sortie
+                    movies = sorted(meta['results'], key=lambda m: m.get('release_date', '1900'))
+
                     # premiere boucle, recherche la correspondance parfaite sur le nom
-                    for searchMovie in meta['results']:
+                    for searchMovie in reversed(movies):
                         if searchMovie['genre_ids'] and 99 not in searchMovie['genre_ids']:
                             if self._clean_title(searchMovie['title']) == self._clean_title(name):
                                 movie = searchMovie
                                 break
                     # sinon, hors documentaire et année proche
                     if not movie:
-                        for searchMovie in meta['results']:
+                        for searchMovie in reversed(movies):
                             if searchMovie['genre_ids'] and 99 not in searchMovie['genre_ids']:
 
                                 # controle supplémentaire sur l'année meme si déjà dans la requete
@@ -457,9 +460,9 @@ class cTMDb:
                                 movie = searchMovie
                                 break
 
-                    # Rien d'interessant, on prend le premier
+                    # Rien d'interessant, on prend le plus recent
                     if not movie:
-                        movie = meta['results'][0]
+                        movie = reversed(movies)[0]
 
                 # recherche de toutes les infos
                 tmdb_id = movie['id']

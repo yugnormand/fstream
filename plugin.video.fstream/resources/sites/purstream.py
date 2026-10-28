@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 import re
 from resources.lib.gui.hoster import cHosterGui
 from resources.lib.gui.gui import cGui
@@ -73,15 +73,15 @@ def showMenuMovies():
 
     oOutputParameterHandler.addParameter('siteUrl', MOVIE_VIEWS[0])
     oGui.addDir(SITE_IDENTIFIER, MOVIE_VIEWS[1], addons.VSlang(30102), 'popular.png', oOutputParameterHandler)
-    
+
     oOutputParameterHandler.addParameter('siteUrl', MOVIE_NEWS[0])
     oGui.addDir(SITE_IDENTIFIER, MOVIE_NEWS[1], addons.VSlang(30134), 'news.png', oOutputParameterHandler)
-    
+
     oOutputParameterHandler.addParameter('siteUrl', MOVIE_GENRES[0])
     oGui.addDir(SITE_IDENTIFIER, MOVIE_GENRES[1], addons.VSlang(30105), 'genres.png', oOutputParameterHandler)
 
     oGui.setEndOfDirectory()
-    
+
 
 def showMenuTV():
     oGui = cGui()
@@ -99,7 +99,7 @@ def showMenuTV():
 
     oOutputParameterHandler.addParameter('siteUrl', SERIE_NEWS[0])
     oGui.addDir(SITE_IDENTIFIER, SERIE_NEWS[1], addons.VSlang(30134), 'news.png', oOutputParameterHandler)
-    
+
     oOutputParameterHandler.addParameter('siteUrl', SERIE_GENRES[0])
     oGui.addDir(SITE_IDENTIFIER, SERIE_GENRES[1], addons.VSlang(30105), 'genres.png', oOutputParameterHandler)
 
@@ -220,14 +220,14 @@ def showMovies(sSearch=''):
         if not sSearch:
             oGui.setEndOfDirectory()
         return
-    
+
     data = data['data']
     if data['count'] == 0:
         if not sSearch:
             oGui.setEndOfDirectory()
         return
 
-    
+
     oOutputParameterHandler = cOutputParameterHandler()
     items = data['items']
     if sSearch:
@@ -324,7 +324,7 @@ def showEpisodes():
 
     oGui.setEndOfDirectory()
 
-    
+
 def showHosters():
     oGui = cGui()
     oHosterGui = cHosterGui()
@@ -353,6 +353,6 @@ def showHosters():
             sDisplayTitle = sMovieTitle
         oHoster.setDisplayName(sDisplayTitle)
         oHoster.setFileName(sMovieTitle)
-        cHosterGui().showHoster(oGui, oHoster, streamUrl, sThumb)
+        oHosterGui.showHoster(oGui, oHoster, streamUrl, sThumb, bUseInputstream=False)
 
-    oGui.setEndOfDirectory()    
+    oGui.setEndOfDirectory()

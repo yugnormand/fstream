@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 #https://archive.org/details/logos_fr_tv
 import re
 import json
@@ -43,8 +43,8 @@ PING_URLS = [
 ]
 
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-              "AppleWebKit/537.36 (KHTML, like Gecko) "
-              "Chrome/124.0.0.0 Safari/537.36")
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36")
 
 _headers = {
     "accept": "*/*",
@@ -82,8 +82,8 @@ def getAuthSignature():
                 if resp.status_code == 200:
                     req = resp.json()
                     sig = (req.get("sig") or req.get("addonSig") or req.get("signature") or
-                           req.get("mediahubmxSignature") or req.get("mediahubmx-signature") or
-                           req.get("token") or "")
+                            req.get("mediahubmxSignature") or req.get("mediahubmx-signature") or
+                            req.get("token") or "")
                     if sig:
                         return sig
             except Exception:
@@ -145,7 +145,7 @@ def showGenresTV():
     oGui = cGui()
     oInputParameterHandler = cInputParameterHandler()
     sUrl = oInputParameterHandler.getValue('siteUrl')
-    
+
     if 'sport' in sUrl:
         chaines = [
             ('LIGUE 1', 'https://www.lequipe.fr/_medias/img-photo-jpg/ligue-1-quelle-offre-d-abonnement-est-faite-pour-vous/1500000002258913/24:0,1176:768-828-552-75/dc2b0.jpg'),
@@ -271,7 +271,7 @@ def getLogo(chan_name, group="france"):
     clean = clean.replace('+', ' plus ')
     clean = re.sub(r'\b(hevc|rraw|backup|1080p|720p|fr|de|be|sd)\b', '', clean)
     clean = re.sub(r'\s+', ' ', clean).strip()
-    
+
     # Detection du pays selon le groupe (France ou Germany)
     group_lower = str(group).lower()
     if 'germany' in group_lower or 'deutschland' in group_lower or 'allemagne' in group_lower:
@@ -283,7 +283,7 @@ def getLogo(chan_name, group="france"):
 
     # URL Archive sans le c_folder
     mino_url = "https://archive.org/download/logostvfr/"
-    base_url = "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/%s/" % c_folder 
+    base_url = "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/%s/" % c_folder
 
     if c_folder == "germany":
         icons_map = {}
@@ -312,11 +312,11 @@ def getLogo(chan_name, group="france"):
             "cnews": "c-news",
             "cstar": "c-star",
             "cine plus famiz": "cine-plus-family",
-            "cine famiz": "cine-plus-family",            
+            "cine famiz": "cine-plus-family",
             "cine emotion": "cine-plus-emotion",
             "cina plus classic": "cine-plus-classic",
             "cine classic": "cine-plus-classic",
-            "cine frisson": "cine-plus-frisson",            
+            "cine frisson": "cine-plus-frisson",
             "automoto": "automoto-la-chaine",
             "b smart": "b-smart",
             "canal j": "canal-j",
@@ -341,8 +341,8 @@ def getLogo(chan_name, group="france"):
             "ligue1 plus 9": "ligue-1plus-9",
             "ligue 1 plus": "ligue-1plus",
             "ligue1 plus": "ligue-1plus",
-             "rtl 9": "rtl9",
-             "rtl9": "rtl9"            
+                "rtl 9": "rtl9",
+                "rtl9": "rtl9"
         }
 
     for key, filename in icons_map.items():
@@ -355,7 +355,7 @@ def getLogo(chan_name, group="france"):
 
     if any(k in clean for k in ["20", "6ter", "13 eme", "13eme", "ab moteurs", "animaux", "amazon", "action", "arte", "auto", "baby", "bet", "bfm", "boomerang", "boing", "box", "boxoffice", "c", "canal", "canal hd", "canal fhd", "canal decal hd", "cine", "dazn", "eleven", "elevensport", "euronews", "eurosport", "france", "ocs", "multisports", "kombat", "nat", "novelas", "nrj", "m6", "mangas", "mcm", "mdl", "mezzo", "mtv", "melody", "planet", "planete", "polar", "rmc", "tf1", "w9"]):
         return "%s%s.png" % (mino_url, normalized)
-    
+
     return '%s%s-%s.png' % (base_url, normalized, c_suffix)
 
 
@@ -364,7 +364,7 @@ def showSearchAlpha():
     oInputParameterHandler = cInputParameterHandler()
     sUrl = oInputParameterHandler.getValue('siteUrl')
     alpha = oInputParameterHandler.getValue('sMovieTitle')
-    
+
     payload = {
         "language": "fr",
         "region": "FR",
@@ -418,7 +418,7 @@ def showSearchAlpha():
                 continue
 
             trouve = True
-            
+
             sTitle = sTitle.split(' .')[0]
             sIcon = item.get('logo', '')
             sUrlPlay = item.get('url', '')
@@ -439,12 +439,12 @@ def showSearchAlpha():
         pass
 
     oGui.setEndOfDirectory()
-    
-    
-def showLiveTV(sSearch = ''):    
+
+
+def showLiveTV(sSearch = ''):
     oGui = cGui()
     oInputParameterHandler = cInputParameterHandler()
-    
+
     sSearchTitle = False
     if sSearch:
         sUrl = URL_SEARCH[0]
@@ -487,7 +487,7 @@ def showLiveTV(sSearch = ''):
     }
 
     target_url = "https://vavoo.to/mediahubmx-catalog.json"
-    
+
     try:
         session = requests.Session()
         headers = {
@@ -497,7 +497,7 @@ def showLiveTV(sSearch = ''):
             "Accept-Encoding": "gzip",
             "mediahubmx-signature": getAuthSignature()
         }
-        
+
         response = session.post(
             target_url,
             json=payload,
@@ -506,7 +506,7 @@ def showLiveTV(sSearch = ''):
             timeout=10,
             verify=False
         )
-        
+
         if response.status_code != 200:
             VSlog('[VAVOO] Erreur HTTP ' % response.status_code)
             oGui.setEndOfDirectory()
@@ -526,7 +526,7 @@ def showLiveTV(sSearch = ''):
             start_index = 1
 
         channels = data['items']
-        
+
         for idx, item in enumerate(channels, start=start_index):
             sUrlPlay = item.get('url', '')
             if not sUrlPlay:
@@ -535,7 +535,7 @@ def showLiveTV(sSearch = ''):
             raw_title = item.get('name', 'Sans titre').split(' .')[0]
             if 'A LA CARTE' in raw_title or 'CANAL PLAY' in raw_title or 'CANALPLAY' in raw_title:
                 continue
-            
+
             if sSearchTitle:
                 titleToSearch = raw_title.replace(' SD', '').replace(' HD', '').replace(' FHD', '').replace(' 4K', '').replace(' ULTRA', '').replace('360', '').replace(' ', '')
                 if (sSearch != raw_title) and titleToSearch not in sSearch.replace(' ', ''):
@@ -543,11 +543,11 @@ def showLiveTV(sSearch = ''):
 
             sTitle = raw_title
             sIcon = item.get('logo', '')
-            
+
             # --- EPG & BARRE DE PROGRESSION ---
             sDesc = ""
             epg_data = item.get('epg')
-            
+
             if epg_data and isinstance(epg_data, list) and len(epg_data) > 0:
                 try:
                     curr = epg_data[0]
@@ -568,7 +568,7 @@ def showLiveTV(sSearch = ''):
                                         e_time /= 1000.0
                                 else:
                                     e_time = s_time + 3600
-                                    
+
                                 now_time = time.time()
                                 if e_time > s_time:
                                     total_duration = e_time - s_time
@@ -576,21 +576,21 @@ def showLiveTV(sSearch = ''):
                                     percent = int((elapsed / total_duration) * 100)
                                     percent = max(0, min(100, percent))
                                     filled = int(10 * percent / 100)
-                                    
+
                                     bar_rouge = '▬' * filled
                                     bar_grise = '▬' * (10 - filled)
-                                    
+
                                     start_str = datetime.fromtimestamp(s_time).strftime('%H:%M')
                                     end_str = datetime.fromtimestamp(e_time).strftime('%H:%M')
                                     remaining_min = max(0, int((e_time - now_time) / 60))
-                                    
+
                                     sDesc += '[COLOR red]%s[/COLOR][COLOR darkgray]%s[/COLOR] [COLOR red]%s%%[/COLOR] [COLOR white][CR]%s - %s | Reste %s min[/COLOR]' % (bar_rouge, bar_grise, percent, start_str, end_str, remaining_min)
                             except Exception:
                                 pass
-                                
+
                     if prog_desc:
                         sDesc += '[COLOR white]%s[/COLOR]' % prog_desc[:300]
-                
+
                     if len(epg_data) > 1:
                         next_item = epg_data[1]
                         next_title = next_item.get('name') or next_item.get('title') or ''
@@ -608,7 +608,7 @@ def showLiveTV(sSearch = ''):
                             sDesc += '[CR][COLOR grey]A suivre à %s :[/COLOR][CR]%s' % (next_time_str, next_title)
                 except Exception:
                     pass
-            
+
             if not sDesc:
                 sDesc = item.get('description', 'Aucun programme disponible')
 
@@ -618,14 +618,14 @@ def showLiveTV(sSearch = ''):
                     sIcon = custom_icon + "?reload=1"
             except:
                 pass
-            
+
             if sUrlPlay:
                 oOutputParameterHandler = cOutputParameterHandler()
                 oOutputParameterHandler.addParameter('siteUrl', sUrlPlay)
                 oOutputParameterHandler.addParameter('sMovieTitle', raw_title)
                 oOutputParameterHandler.addParameter('sDesc', sDesc)
                 oOutputParameterHandler.addParameter('sThumb', sIcon)
-                
+
                 oGui.addMisc(SITE_IDENTIFIER, 'playLiveTV', sTitle, sIcon, sIcon, sDesc, oOutputParameterHandler)
 
         if not sCursor:
@@ -636,19 +636,19 @@ def showLiveTV(sSearch = ''):
                 oOutputParameterHandler.addParameter('group', '' if sSearch else active_group)
                 oOutputParameterHandler.addParameter('cursor', str(next_cursor))
                 oGui.addNext(SITE_IDENTIFIER, 'showLiveTV', 'Suite', oOutputParameterHandler)
-            
+
     oGui.setEndOfDirectory()
 
-            
-def playLiveTV():    
+
+def playLiveTV():
     oGui = cGui()
     oInputParameterHandler = cInputParameterHandler()
-    
+
     sUrl = oInputParameterHandler.getValue('siteUrl')
     sTitle = oInputParameterHandler.getValue('sMovieTitle')
     sThumb = oInputParameterHandler.getValue('sThumb')
     sDesc = oInputParameterHandler.getValue('sDesc')
-    
+
     try:
         signature = getAuthSignature()
     except Exception:
@@ -663,26 +663,26 @@ def playLiveTV():
         "Origin": "https://vavoo.to",
         "Referer": "https://vavoo.to/"
     }
-    
+
     payload = {
         "language": "fr",
         "region": "FR",
         "url": sUrl,
         "clientVersion": "3.1.0"
     }
-    
+
     target_url = "https://vavoo.to/mediahubmx-resolve.json"
-    
+
     try:
         session = requests.Session()
         response = session.post(
-            target_url, 
-            json=payload, 
-            headers=headers, 
-            timeout=10, 
+            target_url,
+            json=payload,
+            headers=headers,
+            timeout=10,
             verify=False
         )
-        
+
         if response.status_code == 200:
             data = response.json()
             stream_url = ""
@@ -691,7 +691,7 @@ def playLiveTV():
                 stream_url = data[0].get("url", "")
             elif isinstance(data, dict):
                 stream_url = data.get("url", "")
-                
+
             if stream_url:
                 playable_url = stream_url + "|User-Agent=MediaHubMX/2"
 
@@ -712,5 +712,5 @@ def playLiveTV():
 
     except Exception:
         pass
-        
+
     oGui.setEndOfDirectory()

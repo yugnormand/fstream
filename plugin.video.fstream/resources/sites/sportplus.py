@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fstream https://github.com/Kodi-fstream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 
 import time
 import datetime
@@ -10,7 +10,10 @@ from resources.lib.gui.hoster import cHosterGui
 from resources.lib.handler.inputParameterHandler import cInputParameterHandler
 from resources.lib.handler.outputParameterHandler import cOutputParameterHandler
 from resources.lib.handler.requestHandler import cRequestHandler
+from resources.lib.util import cUtil
+import json
 
+from default import HEURE_HIVER
 
 SITE_IDENTIFIER = 'sportplus'
 SITE_NAME = 'Sport +'
@@ -22,8 +25,6 @@ URL_API = siteManager().getDefaultProperty(SITE_IDENTIFIER, 'url_API')
 SPORT_SPORTS = (True, 'load')
 SPORT_GENRES = ('v3/fr/sidebar.json', 'showGenres')
 SPORT_LIVE = ('v3.1/matches/index?fw=3.1&lang=fr&offset=7200&sport_id=top', 'showLive')  # streaming Actif
-
-HEURE_HIVER = False
 
 
 def load():
@@ -41,13 +42,17 @@ def load():
 
 def showGenres():
     oGui = cGui()
+    oUtil = cUtil()
+
     oInputParameterHandler = cInputParameterHandler()
     sUrl = URL_API + oInputParameterHandler.getValue('siteUrl')
     oRequestHandler = cRequestHandler(sUrl)
-    sHtmlContent = oRequestHandler.request(jsonDecode=True)
+    sHtmlContent = oRequestHandler.request()
+    sHtmlContent = oUtil.formatUTF8(sHtmlContent)
+    genres = json.loads(sHtmlContent)
 
     oOutputParameterHandler = cOutputParameterHandler()
-    for genre in sorted(sHtmlContent, key=lambda genre: genre['name']):
+    for genre in sorted(genres, key=lambda genre: genre['name']):
         if 'type' in genre:
             continue
         sUrl = genre['alias']
@@ -76,7 +81,7 @@ def showLive():
 
     oOutputParameterHandler = cOutputParameterHandler()
     for item in sHtmlContent['items']:
-        sTitle = item['name']
+        sTitle = item['name'].replace(u'—', u'-')
         sportId = item['sport_id']
         sUrl = 'id=%s&sport_id=%s' % (item['id'], sportId)
         sDate = item['start']
@@ -89,7 +94,7 @@ def showLive():
             # Conversion
             sDate = dt.strftime("%d/%m %H:%M")
             sDisplayTitle = ('%s - %s') % (sDate, sTitle)
-        
+
         tournamentId = item['tournament_id']
         if tournamentId:
             tournamentId = str(tournamentId)
@@ -124,7 +129,7 @@ def showMovies():
     oOutputParameterHandler = cOutputParameterHandler()
     for item in sHtmlContent['items']:
         taglive = item['status'] == 'live'
-        sTitle = item['name']
+        sTitle = item['name'].replace(u'—', u'-')
         sUrl = 'id=%s&sport_id=%s' % (item['id'], sportId)
         sDate = item['start']
         sDisplayTitle = sTitle
@@ -136,7 +141,7 @@ def showMovies():
             # Conversion
             sDate = dt.strftime("%d/%m %H:%M")
             sDisplayTitle = ('%s - %s') % (sDate, sTitle)
-        
+
         tournamentId = item['tournament_id']
         if tournamentId:
             tournamentId = str(tournamentId)

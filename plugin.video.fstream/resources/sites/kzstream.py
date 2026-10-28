@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 
 import time
 from datetime import datetime
@@ -40,7 +40,7 @@ def showMovies():
 
     for day in ['today', 'tomorrow']:
         today = data.get(day, [])
-    
+
         oOutputParameterHandler = cOutputParameterHandler()
         for matche in today:
             sTitle = matche['home']['name']
@@ -55,7 +55,7 @@ def showMovies():
             tournament = matche['competition']
             # hasSources = matche['hasSources']
             sDesc = sTitle
-    
+
             try:
                 sDate += ' ' + sTime
                 d = datetime(*(time.strptime(sDate, '%Y-%m-%d %H:%M')[0:6]))
@@ -63,12 +63,12 @@ def showMovies():
                 sTime = d.strftime("%d/%m/%y %H:%M")
             except Exception:
                 pass
-            
+
             sDisplayTitle = sTime + ' - ' + sTitle
-    
+
             if isLive:
                 sDisplayTitle += '[COLOR limegreen] - EN COURS[/COLOR]'
-                
+
             if tournament:
                 sDisplayTitle += ' [COLOR yellow][%s][/COLOR]' % tournament
 
@@ -105,4 +105,3 @@ def showLink():
                 cHosterGui().showHoster(oGui, oHoster, sHosterUrl, sThumb)
 
     oGui.setEndOfDirectory()
-

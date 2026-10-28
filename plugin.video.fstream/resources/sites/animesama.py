@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 from resources.lib.comaddon import addon, siteManager
 from resources.lib.gui.hoster import cHosterGui
 from resources.lib.gui.gui import cGui
@@ -92,19 +92,22 @@ def showSeries(sSearch=''):
     oRequestHandler = cRequestHandler(URL_MAIN + sUrl)
     sHtmlContent = oRequestHandler.request()
 
-    sPattern = 'flex divide-x.+?href="([^"]+)".+?src="([^"]+).+?clamp-2">([^<]+)<.+?truncate">([^<]*).+?truncate">([^<]*)'
+    sPattern = 'as-carte-oeuvre" data-url="([^"]+).+?data-nom="([^"]+)".+?data-img="([^"]+)".+?as-badge as-badge-.+?">([^<]+)'
     aResult = oParser.parse(sHtmlContent, sPattern)
 
     if aResult[0]:
         oOutputParameterHandler = cOutputParameterHandler()
         for aEntry in aResult[1]:
             sUrl2 = aEntry[0]
-            sThumb = aEntry[1]
-            sTitle = aEntry[2]
-            sType = aEntry[4]
-            
+            sTitle = aEntry[1]
+            sThumb = aEntry[2]
+            sType = aEntry[3]
+
             if 'Film' not in sType and 'Anime' not in sType:
                 continue
+
+            if not sUrl2.startswith("http"):
+                sUrl2  = URL_MAIN[:-1] + sUrl2
 
             # Filtre de recherche
             if sSearch:
@@ -139,7 +142,9 @@ def __checkForNextPage(sHtmlContent):
 
 
 def showSaison():
+    import re
     oGui = cGui()
+    oParser = cParser()
     oInputParameterHandler = cInputParameterHandler()
     sUrl = oInputParameterHandler.getValue('siteUrl')
     sMovieTitle = oInputParameterHandler.getValue('sMovieTitle')
@@ -148,7 +153,11 @@ def showSaison():
     oRequestHandler = cRequestHandler(sUrl)
     sHtmlContent = oRequestHandler.request()
 
-    oParser = cParser()
+    # retirer les saisons en commentaires
+    aResult = oParser.abParse(sHtmlContent, '<!-- ANIME -->', '</script>')
+    sHtmlContent = re.sub(r'/\*.*?\*/', '', aResult, flags=re.S)
+    sHtmlContent = re.sub(r'<.*?>', '', aResult, flags=re.S)
+
     sPattern = 'panneauAnime\("([^"]+)", "([^"]+)'
     aResult = oParser.parse(sHtmlContent, sPattern)
     sDecoColor = addon().getSetting('deco_color')
@@ -161,7 +170,7 @@ def showSaison():
             sUrlSaison = aEntry[1]
             if sUrlSaison == 'url':
                 continue
-            
+
             bMovie = False
             if 'Saison' not in sSaison:
                 bMovie = True
@@ -170,7 +179,7 @@ def showSaison():
             sDisplayTitle = sSaison + ' ' + sMovieTitle
             sTitle = sMovieTitle
 
-            oOutputParameterHandler.addParameter('siteUrl', sUrl + '/' + sUrlSaison)
+            oOutputParameterHandler.addParameter('siteUrl', sUrl + sUrlSaison)
             oOutputParameterHandler.addParameter('sMovieTitle', sTitle)
             oOutputParameterHandler.addParameter('sThumb', sThumb)
             if bMovie:
@@ -194,7 +203,7 @@ def showEpisode():
 
 
 def addEpisode(sUrl, sMovieTitle):
-    
+
     try:
         oRequestHandler = cRequestHandler(sUrl)
         sHtmlContent = oRequestHandler.request()
@@ -214,8 +223,9 @@ def addEpisode(sUrl, sMovieTitle):
 
         sUrl += '/' + aResult[1][0]
         oRequestHandler = cRequestHandler(sUrl)
+        oRequestHandler.addHeaderEntry('Referer', sUrl)
         sHtmlContent = oRequestHandler.request()
-        
+
         sPattern = 'var eps\d = (\[.+?\]+)'
         aResult = oParser.parse(sHtmlContent, sPattern)
         if aResult[0]:
@@ -245,6 +255,7 @@ def showHosters():
     sEpisode = oInputParameterHandler.getValue('sEpisode')
 
     oRequestHandler = cRequestHandler(sUrl)
+    oRequestHandler.addHeaderEntry('Referer', sUrl)
     sHtmlContent = oRequestHandler.request()
 
     oParser = cParser()
@@ -263,4 +274,3 @@ def showHosters():
                     cHosterGui().showHoster(oGui, oHoster, sHosterUrl)
 
     oGui.setEndOfDirectory()
-
