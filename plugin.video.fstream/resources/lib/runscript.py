@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 
-# vstream = xbmcaddon.Addon('plugin.video.vstream')
+# vstream = xbmcaddon.Addon('plugin.video.fstream')
 # sLibrary = VSPath(vstream.getAddonInfo("path")).decode("utf-8")
 # sys.path.append (sLibrary)
 import json
@@ -121,7 +121,7 @@ class cClear:
                 def _close_dialog(self):
                     self.close()
 
-            path = "special://home/addons/plugin.video.vstream"
+            path = "special://home/addons/plugin.video.fstream"
             wd = XMLDialog('DialogSelect.xml', path, "Default")
             wd.doModal()
             del wd
@@ -148,7 +148,7 @@ class cClear:
             liste = ['Historiques des recherches', 'Marque-Pages', 'En cours de lecture',
                         'Niveau de lecture', 'Marqués vues', 'Téléchargements']
             ret = self.DIALOG.VSselect(liste, self.ADDON.VSlang(30110))
-            cached_DB = "special://home/userdata/addon_data/plugin.video.vstream/vstream.db"
+            cached_DB = "special://home/userdata/addon_data/plugin.video.fstream/vstream.db"
             # important seul xbmcvfs peux lire le special
             try:
                 cached_DB = VSPath(cached_DB).decode("utf-8")
@@ -237,7 +237,7 @@ class cClear:
                         # teste si deja dans le dsip
                         sPluginName = aPlugin[1]
                         isActive = self.sitesManager.isActive(sPluginName)
-                        icon = "special://home/addons/plugin.video.vstream/resources/art/sites/%s.png" % sPluginName
+                        icon = "special://home/addons/plugin.video.fstream/resources/art/sites/%s.png" % sPluginName
                         stitle = self.sitesManager.getProperty(sPluginName, self.sitesManager.LABEL)
 
                         if isActive:
@@ -287,7 +287,7 @@ class cClear:
                 def onFocus(self, controlId):
                     self.controlId = controlId
 
-            path = "special://home/addons/plugin.video.vstream"
+            path = "special://home/addons/plugin.video.fstream"
             wd = XMLDialog('DialogSelect.xml', path, "Default")
             wd.doModal()
             del wd
@@ -295,7 +295,7 @@ class cClear:
 
         if (env == 'sauv'):
             select = self.DIALOG.VSselect(['Import', 'Export'])
-            DB = "special://home/userdata/addon_data/plugin.video.vstream/vstream.db"
+            DB = "special://home/userdata/addon_data/plugin.video.fstream/vstream.db"
             if select >= 0:
                 try:
                     if select == 0:

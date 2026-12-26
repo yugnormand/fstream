@@ -415,7 +415,7 @@ def getHosterIframe(url, referer):
         return False
 
     # import xbmcvfs
-    # f = xbmcvfs.File('special://userdata/addon_data/plugin.video.vstream/test.txt','w')
+    # f = xbmcvfs.File('special://userdata/addon_data/plugin.video.fstream/test.txt','w')
     # f.write(sHtmlContent)
     # f.close()
 
