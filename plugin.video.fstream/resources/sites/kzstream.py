@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-fStream/venom-xbmc-addons
 
 import time
 from datetime import datetime

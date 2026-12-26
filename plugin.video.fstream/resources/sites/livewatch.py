@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-fStream/venom-xbmc-addons
+
 import re
-# import time
-# import datetime
+import json
 
 from resources.lib.comaddon import siteManager
 from resources.lib.gui.gui import cGui
@@ -10,6 +10,7 @@ from resources.lib.gui.hoster import cHosterGui
 from resources.lib.handler.inputParameterHandler import cInputParameterHandler
 from resources.lib.handler.outputParameterHandler import cOutputParameterHandler
 from resources.lib.handler.requestHandler import cRequestHandler
+from resources.lib.parser import cParser
 from time import sleep
 
 
@@ -152,8 +153,13 @@ def channelSort(channel):
 
 def showTV():
     oGui = cGui()
-    oRequestHandler = cRequestHandler(URL_API + 'channels?country=France') # &limit=0&category=Sport
-    links = oRequestHandler.request(jsonDecode=True)
+    oRequestHandler = cRequestHandler(URL_API + 'north/channels?country=France', forceDNS=True) # &limit=0&category=Sport
+    links = oRequestHandler.request()
+    if not links.startswith('{'):
+        oGui.setEndOfDirectory()
+        return
+
+    links = json.loads(links)
 
     oInputParameterHandler = cInputParameterHandler()
     sGenreTitle = oInputParameterHandler.getValue('sMovieTitle').replace(' ', '')
@@ -163,44 +169,26 @@ def showTV():
 
     oOutputParameterHandler = cOutputParameterHandler()
     for channel in sorted(links['channels'], key=channelSort):
-        sTitle = channel['name']
+        sDesc = sTitle = channel['name'].split('(')[0].strip()
+        sTitle = sTitle.replace(' HD', '').replace(' FHD', '').replace(' SD', '').replace(' 4K', '').replace(' ', '')
 
-        if ('!' in sGenreTitle and sGenreTitle.replace('!', '') == sTitle) or sGenreTitle in sTitle.replace(' ', ''):
+        if ('!' in sGenreTitle and sGenreTitle.replace('!', '') == sTitle) or sGenreTitle in sTitle:
 
             if 'PPV' in sTitle:
                 continue
 
-            sDesc = sTitle
-            # EPG
-#             sDesc = epgs.get(sTitle)
-#             if not sDesc:
-#                 sDesc = sTitle
-#                 urlEpg = '%sepg/now?name=%s' % (URL_API, sTitle.replace(' ', '%20'))
-#                 oRequestHandler = cRequestHandler(urlEpg)
-#                 oRequestHandler.addHeaderEntry('Referer', URL_MAIN)
-#                 programme = oRequestHandler.request(jsonDecode=True)
-#                 if programme:
-#                     current = programme.get('current', None)
-#                     if current:
-#                         # Parse avec timezone
-#                         dt = datetime.datetime(*(time.strptime(current['start_iso'][:19], '%Y-%m-%dT%H:%M:%S')[0:6]))
-#                         # Conversion
-#                         sDate = dt.strftime("%d/%m %H:%M")
-#                         sDesc = '%s - %s' % (current.get('title', ''), current.get('desc', ''))
-#                         sDesc = ('%s - %s') % (sDate, sDesc)
-#                 epgs[sTitle] = sDesc
-
-            sDisplayTitle = sTitle
-            source = channel.get('source', '')
-            quality = channel.get('quality', '')
-            sDisplayTitle += ' [%s %s]' % (source.capitalize() if source else '', quality if quality else '')
+            sDisplayTitle = sDesc
+            # source = channel.get('source', '')
+            # quality = channel.get('quality', '')
+            # if quality:
+            #     sDisplayTitle += ' [%s]' % quality
 
             sHostUrl = 'stream/' + channel['id']
             sLogo = channel['logo']
             if not sLogo:
                 sLogo = sThumb
             oOutputParameterHandler.addParameter('siteUrl', sHostUrl)
-            oOutputParameterHandler.addParameter('sMovieTitle', sTitle)
+            oOutputParameterHandler.addParameter('sMovieTitle', sDesc)
             oOutputParameterHandler.addParameter('sThumb', sLogo)
             oGui.addMisc(SITE_IDENTIFIER, 'showHoster', sDisplayTitle, sLogo, sLogo, sDesc, oOutputParameterHandler)
 
@@ -245,8 +233,6 @@ def showLinks():
     sTitle = oInputParameterHandler.getValue('sMovieTitle')
     sUrl = oInputParameterHandler.getValue('siteUrl')
 
-    # oRequestHandler = cRequestHandler(URL_API + sUrl)
-    # links = oRequestHandler.request(jsonDecode=True)
     links = getWithGrant(sUrl)
 
     oOutputParameterHandler = cOutputParameterHandler()
@@ -270,7 +256,7 @@ def showLink():
     sTitle = oInputParameterHandler.getValue('sMovieTitle')
     siteUrl = oInputParameterHandler.getValue('siteUrl')
 
-    oRequestHandler = cRequestHandler(URL_API + 'sports?' + siteUrl)
+    oRequestHandler = cRequestHandler(URL_API + 'sports?' + siteUrl, forceDNS=True)
     links = oRequestHandler.request(jsonDecode=True)
 
     oOutputParameterHandler = cOutputParameterHandler()
@@ -290,6 +276,7 @@ def showLink():
 def showHoster():
     oGui = cGui()
     oHosterGui = cHosterGui()
+    oParser = cParser()
     oInputParameterHandler = cInputParameterHandler()
     sUrl = oInputParameterHandler.getValue('siteUrl')
     sThumb = oInputParameterHandler.getValue('sThumb')
@@ -297,22 +284,52 @@ def showHoster():
     sMovieTitle = oInputParameterHandler.getValue('sMovieTitle')
 
     links = getWithGrant(sUrl)
-    if 'proxy_url' in links:
-        sHosterUrl = URL_MAIN[:-1] + links['proxy_url']
-        oHoster = oHosterGui.getHoster('lien_direct')
-        if oHoster:
-            sDisplayTitle = sMovieTitle
-            oHoster.setDisplayName(sDisplayTitle)
-            oHoster.setFileName(sMovieTitle)
-            oHoster.setMediaInfo(sDesc)
-            oHosterGui.showHoster(oGui, oHoster, sHosterUrl, sThumb)
+
+    slug = sUrl.split('/')[1]
+    sUrl = sUrl.replace('stream', 'tv')
+
+    sPattern = 'PLAY_TOKEN *= *"([^"]+)'
+    oHoster = oHosterGui.getHoster('lien_direct')
+    for link in links:
+        sHosterUrl = link.get('iframe_url', link.get('stream_url', ''))
+        if not sHosterUrl:
+            continue
+
+        apiKey = sHosterUrl.split('=')[-1]
+
+# Northlive TV Edge API
+# endpoints:
+#     {"GET ?route=tv":"Catalogue TV (player_url par chaîne)",
+#      "GET ?route=tv&slug={slug}":"Une chaîne avec player",
+#      "GET ?route=tv/{slug}/player":"Player HTML (iframe)",
+#      "POST ?route=unlock":"Déchiffrement URL après captcha BlinkFlux"}
+        oRequestHandler = cRequestHandler(sHosterUrl, forceDNS=True)
+        sHtmlContent = oRequestHandler.request()
+        aResult = oParser.parse(sHtmlContent, sPattern)
+        if aResult[0]:
+            playToken = aResult[1][0]
+            sHosterUrl = sHosterUrl.replace(sUrl +'/player', 'play_url')
+            oRequestHandler = cRequestHandler(sHosterUrl, forceDNS=True)
+            oRequestHandler.setRequestType(1)
+            oRequestHandler.addHeaderEntry('Referer', sHosterUrl)
+            oRequestHandler.addHeaderEntry('Authorization', 'Bearer %s' % apiKey)
+            params = '{"apiKey":"%s","slug":"%s","play_token":"%s"}' % (apiKey, slug, playToken)
+            oRequestHandler.addParametersLine(params)
+            ret = oRequestHandler.request(True)
+            sHosterUrl = ret.get('url', '')
+            if sHosterUrl:
+                sDisplayTitle = sMovieTitle
+                oHoster.setDisplayName(sDisplayTitle)
+                oHoster.setFileName(sMovieTitle)
+                oHoster.setMediaInfo(sDesc)
+                oHosterGui.showHoster(oGui, oHoster, sHosterUrl, sThumb)
 
     oGui.setEndOfDirectory()
 
 
 def getWithGrant(sUrl):
     data = ''
-    oRequestHandler = cRequestHandler(URL_API + 'play/ticket')
+    oRequestHandler = cRequestHandler(URL_API + 'play/ticket', forceDNS=True)
     oRequestHandler.setRequestType(1)
     oRequestHandler.addHeaderEntry('Referer', URL_MAIN)
     oRequestHandler.addHeaderEntry('User-Agent', UA)
@@ -322,8 +339,8 @@ def getWithGrant(sUrl):
         ret=''
 
     if 'ticket' in ret:
-        sleep(2)
-        oRequestHandler = cRequestHandler(URL_API + 'play/grant')
+        sleep(2)  # ret["min_wait"] = 2.0
+        oRequestHandler = cRequestHandler(URL_API + 'play/grant', forceDNS=True)
         oRequestHandler.setRequestType(1)
         oRequestHandler.addHeaderEntry('User-Agent', UA)
         oRequestHandler.addJSONEntry('ticket', ret["ticket"])
@@ -333,12 +350,16 @@ def getWithGrant(sUrl):
             ret=''
 
         if ret:
-            oRequestHandler = cRequestHandler(URL_API + sUrl)
+            oRequestHandler = cRequestHandler(URL_API + 'north/' + sUrl, forceDNS=True)
             oRequestHandler.addHeaderEntry('Referer', URL_MAIN)
             oRequestHandler.addHeaderEntry('User-Agent', UA)
             oRequestHandler.addHeaderEntry('X-Play-Grant', ret["grant"])
             try:
                 data = oRequestHandler.request(jsonDecode=True)
+                if 'sources' in data:
+                    return data.get('sources')
             except:
                 pass
-    return data
+
+
+    return []

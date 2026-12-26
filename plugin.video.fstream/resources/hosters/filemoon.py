@@ -1,15 +1,11 @@
 #-*- coding: utf-8 -*-
-#fstream https://github.com/Kodi-fstream/venom-xbmc-addons
+#Vstream https://github.com/Kodi-vStream/venom-xbmc-addons
 from resources.lib.handler.requestHandler import cRequestHandler
 from resources.lib.parser import cParser
 from resources.hosters.hoster import iHoster
-from resources.lib.packer import cPacker
-from resources.lib.comaddon import VSlog
-from urllib.parse import urlencode
 
 import json
 import base64
-import urllib
 
 from Cryptodome.Cipher import AES as PyCryptoAES
 
@@ -65,8 +61,6 @@ class cHoster(iHoster):
 
     def _getMediaLinkForGuest(self):
         api_call = ''
-        oParser = cParser()
-
         url2 = self._url.replace('/e/', '/api/videos/') + '/embed/playback'
         _json = fp(16, 0.6, 0.9)
         _data = json.dumps(_json)
@@ -81,7 +75,7 @@ class cHoster(iHoster):
         sHtmlContent2 = oRequest.request()
 
         _json = json.loads(sHtmlContent2)['playback']
-        
+
         iv = ft(_json['iv'], True)
         key = xn(_json['key_parts'],_json['version'])
         payload = ft(_json['payload'])
@@ -95,9 +89,9 @@ class cHoster(iHoster):
         #flemme de detailler
         for i in ct['sources']:
             api_call = i['url']
-        
+
         if api_call:
             return True, api_call # + '|User-Agent=' + UA
-  
+
 
         return False, False

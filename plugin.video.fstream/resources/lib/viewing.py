@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/yugnormand/fstream
+# vStream https://github.com/Kodi-fStream/venom-xbmc-addons
 import xbmc
 
 from resources.lib.comaddon import dialog, addon, isMatrix
@@ -42,7 +42,7 @@ class cViewing:
             if isdel:
                 self.DIALOG.VSinfo(addon().VSlang(30072))
                 cGui().updateDirectory()
-            
+
             return True
 
     # Suppression d'un bookmark depuis un Widget
@@ -132,11 +132,11 @@ class cViewing:
                     oOutputParameterHandler.addParameter('isViewing', True)
 
                     # pourcentage de lecture
-                    meta = {}
-                    meta['titleWatched'] = sTitleWatched
-                    resumetime, totaltime = DB.get_resume(meta)
-                    oOutputParameterHandler.addParameter('ResumeTime', resumetime)
-                    oOutputParameterHandler.addParameter('TotalTime', totaltime)
+                    # meta = {}
+                    # meta['titleWatched'] = sTitleWatched
+                    # resumetime, totaltime = DB.get_resume(meta)
+                    # oOutputParameterHandler.addParameter('ResumeTime', resumetime)
+                    # oOutputParameterHandler.addParameter('TotalTime', totaltime)
 
                     # if sTmdbId and resumetime == 0:
                     #     if self.ADDON.getSetting('use_trakt_addon') == 'true':

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 
 import xbmcplugin
 import xbmc
@@ -13,10 +13,8 @@ from resources.lib.gui.gui import cGui
 from resources.lib.handler.inputParameterHandler import cInputParameterHandler
 from resources.lib.handler.pluginHandler import cPluginHandler
 from resources.lib.upnext import UpNext
-from resources.lib.util import cUtil, Unquote, urlHostName
+from resources.lib.util import cUtil, Unquote
 from resources.lib.trakt import cTrakt
-
-from os.path import splitext
 
 # pour les sous titres
 # https://github.com/amet/service.subtitles.demo/blob/master/service.subtitles.demo/service.py
@@ -48,6 +46,7 @@ class cPlayer(xbmc.Player):
 
         self.sSite = oInputParameterHandler.getValue('siteUrl')
         self.sSource = oInputParameterHandler.getValue('sourceName')
+        self.bUseInputstream = oInputParameterHandler.getValue('bUseInputstream')
         self.sFav = oInputParameterHandler.getValue('sourceFav')
         self.saisonUrl = oInputParameterHandler.getValue('saisonUrl')
         self.nextSaisonFunc = oInputParameterHandler.getValue('nextSaisonFunc')
@@ -133,31 +132,36 @@ class cPlayer(xbmc.Player):
         player_conf = self.ADDON.getSetting('playerPlay')
 
         # Si lien dash, methode inputstream.adaptive en priorité
-        mpd = ".mpd" in sUrl or ".m3u8" in sUrl
-        mpd |= '&ct=6&' in sUrl     # mpd venant de ok.ru, n'a pas d'extension
+        mpd = self.bUseInputstream
+        mpd = mpd and (".mpd" in sUrl or ".m3u8" in sUrl)
+        mpd = mpd or ('&ct=6&' in sUrl)     # mpd venant de ok.ru, n'a pas d'extension
+#        mpd = False
         if mpd:
             if isKrypton() == True:
-                if '|' in sUrl:
-                    item.setPath(sUrl.split('|')[0])
-                    headers_sUrl = sUrl.split('|')[-1:][0]
-                    if 'user-agent' not in headers_sUrl.lower():
-                        headers_sUrl = 'User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F80.0.3987.163+Safari%2F537.36&' + headers_sUrl
-                    if "Accept=" not in headers_sUrl:
-                        headers_sUrl += "&Accept=%2A%2F%2A"
-                else:
-                    headers_sUrl = 'User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F80.0.3987.163+Safari%2F537.36&Accept=%2A%2F%2A'
+                if addonManager().enableAddon('inputstream.adaptive'):
+                    VSlog('Player use inputstream addon')
+                    if '|' in sUrl:
+                        #item.setPath(sUrl.split('|')[0])
+                        parts = sUrl.split('|', 1)
+                        sUrl = parts[0]
+                        headers_sUrl = parts[1]
+                        item.setPath(sUrl)
+                        if 'user-agent' not in headers_sUrl.lower():
+                            headers_sUrl = 'User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F80.0.3987.163+Safari%2F537.36&' + headers_sUrl
+                        if "Accept=" not in headers_sUrl:
+                            headers_sUrl += "&Accept=%2A%2F%2A"
+                    else:
+                        headers_sUrl = 'User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F80.0.3987.163+Safari%2F537.36&Accept=%2A%2F%2A'
 
-                addonManager().enableAddon('inputstream.adaptive')
-                item.setProperty('inputstream', 'inputstream.adaptive')
-                if '.m3u8' in sUrl:
-                    item.setProperty('inputstream.adaptive.manifest_type', 'hls')
-                else:
-                    item.setProperty('inputstream.adaptive.manifest_type', 'mpd')
-                item.setProperty('inputstream.adaptive.stream_headers', headers_sUrl)
-                item.setProperty("inputstream.adaptive.manifest_headers", headers_sUrl)
-                item.setProperty("inputstream.adaptive.common_headers", headers_sUrl)
+                    item.setProperty('inputstream', 'inputstream.adaptive')
+                    if '.m3u8' in sUrl:
+                        item.setProperty('inputstream.adaptive.manifest_type', 'hls')
+                    else:
+                        item.setProperty('inputstream.adaptive.manifest_type', 'mpd')
+                    item.setProperty('inputstream.adaptive.stream_headers', headers_sUrl)
+                    item.setProperty("inputstream.adaptive.manifest_headers", headers_sUrl)
+                    item.setProperty("inputstream.adaptive.common_headers", headers_sUrl)
                 xbmcplugin.setResolvedUrl(sPluginHandle, True, listitem=item)
-                VSlog('Player use inputstream addon')
             else:
                 dialog().VSerror('Nécessite kodi 17 minimum')
                 return
@@ -174,11 +178,16 @@ class cPlayer(xbmc.Player):
             xbmcplugin.setResolvedUrl(sPluginHandle, True, item)
             VSlog('Player use setResolvedUrl() method')
 
-        # Attend que le lecteur démarre, avec un max de 20s
-        for _ in range(20):
+        # Attend que le lecteur démarre, avec un max de 15s
+        for _ in range(15):
             if self.playBackEventReceived:
                 break
             xbmc.sleep(1000)
+
+        if not self.playBackEventReceived:
+            VSlog('Playback timed out before onAVStarted')
+            self.forcestop = True
+            return False
 
         # active/désactive les sous-titres suivant l'option choisie dans la config
         if self.getAvailableSubtitleStreams():
@@ -262,12 +271,15 @@ class cPlayer(xbmc.Player):
                     TRAKT_ID = "script.trakt"
 
                     if self.ADDON.getSetting('use_trakt_addon') == 'true':
-                        traktAddon = xbmcaddon.Addon(TRAKT_ID)
-                        VALUE_WATCHTIME = int(traktAddon.getSetting("rate_min_view_time")) / 100
+                        try:
+                            traktAddon = xbmcaddon.Addon(TRAKT_ID)
+                            VALUE_WATCHTIME = int(traktAddon.getSetting("rate_min_view_time")) / 100
+                        except Exception as err:
+                            VSlog("ERROR setWatched_Trakt : {0}".format(err))
 
                     if (pourcent > VALUE_WATCHTIME) or (pourcent == 0.0 and self.currentTime == self.totalTime):
 
-                        # Marquer VU dans la BDD fStream
+                        # Marquer VU dans la BDD Vstream
                         sTitleWatched = self.infotag.getOriginalTitle()
                         if sTitleWatched:
                             if sEpisode :   # changement d'épisode suite à un enchainement automatique, fin de l'épisode précédent

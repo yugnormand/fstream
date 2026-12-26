@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/yugnormand/fstream
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 
 import re
 
@@ -22,9 +22,9 @@ class cDb(object):
 
         # Le cas par defaut.
         if name == 'Master user':
-            DB = 'special://home/userdata/addon_data/plugin.video.fstream/fStream.db'
+            DB = 'special://home/userdata/addon_data/plugin.video.vstream/vstream.db'
         else:
-            DB = 'special://home/userdata/profiles/' + name + '/addon_data/plugin.video.fstream/fStream.db'
+            DB = 'special://home/userdata/profiles/' + name + '/addon_data/plugin.video.vstream/vstream.db'
 
         try:
             REALDB = VSPath(DB).decode('utf-8')
@@ -64,77 +64,78 @@ class cDb(object):
 
         ''' Create table '''
         sql_create = "CREATE TABLE IF NOT EXISTS history ("\
-                     "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
-                     "title TEXT, "\
-                     "disp TEXT, "\
-                     "icone TEXT, "\
-                     "UNIQUE(title)"\
-                     ");"
+                        "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
+                        "title TEXT, "\
+                        "disp TEXT, "\
+                        "icone TEXT, "\
+                        "UNIQUE(title)"\
+                        ");"
         self.dbcur.execute(sql_create)
 
         sql_create = "CREATE TABLE IF NOT EXISTS resume ("\
-                     "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
-                     "title TEXT, "\
-                     "hoster TEXT, "\
-                     "point TEXT, "\
-                     "total TEXT, "\
-                     "UNIQUE(title, hoster)"\
-                     ");"
+                        "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
+                        "title TEXT, "\
+                        "hoster TEXT, "\
+                        "point TEXT, "\
+                        "total TEXT, "\
+                        "UNIQUE(title, hoster)"\
+                        ");"
         self.dbcur.execute(sql_create)
 
         sql_create = "CREATE TABLE IF NOT EXISTS watched ("\
-                     "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
-                     "tmdb_id TEXT, "\
-                     "title_id TEXT, "\
-                     "title TEXT, "\
-                     "siteurl TEXT, "\
-                     "site TEXT, "\
-                     "fav TEXT, "\
-                     "cat TEXT, "\
-                     "season integer, "\
-                     "UNIQUE(title_id)"\
-                     ");"
+                        "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
+                        "tmdb_id TEXT, "\
+                        "title_id TEXT, "\
+                        "title TEXT, "\
+                        "siteurl TEXT, "\
+                        "site TEXT, "\
+                        "fav TEXT, "\
+                        "cat TEXT, "\
+                        "season integer, "\
+                        "UNIQUE(title_id)"\
+                        ");"
         self.dbcur.execute(sql_create)
 
         sql_create = "CREATE TABLE IF NOT EXISTS favorite ("\
-                     "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
-                     "title TEXT, "\
-                     "siteurl TEXT, "\
-                     "site TEXT, "\
-                     "fav TEXT, "\
-                     "cat TEXT, "\
-                     "icon TEXT, "\
-                     "fanart TEXT, "\
-                     "UNIQUE(title, site)"\
-                     ");"
+                        "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
+                        "tmdb_id TEXT, "\
+                        "title TEXT, "\
+                        "siteurl TEXT, "\
+                        "site TEXT, "\
+                        "fav TEXT, "\
+                        "cat TEXT, "\
+                        "icon TEXT, "\
+                        "fanart TEXT, "\
+                        "UNIQUE(title, site)"\
+                        ");"
         self.dbcur.execute(sql_create)
 
         sql_create = "CREATE TABLE IF NOT EXISTS viewing ("\
-                     "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
-                     "tmdb_id TEXT, "\
-                     "title_id TEXT, "\
-                     "title TEXT, "\
-                     "siteurl TEXT, "\
-                     "site TEXT, "\
-                     "fav TEXT, "\
-                     "cat TEXT, "\
-                     "season integer, "\
-                     "UNIQUE (title_id)"\
-                     ");"
+                        "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
+                        "tmdb_id TEXT, "\
+                        "title_id TEXT, "\
+                        "title TEXT, "\
+                        "siteurl TEXT, "\
+                        "site TEXT, "\
+                        "fav TEXT, "\
+                        "cat TEXT, "\
+                        "season integer, "\
+                        "UNIQUE (title_id)"\
+                        ");"
         self.dbcur.execute(sql_create)
 
         sql_create = "CREATE TABLE IF NOT EXISTS download ("\
-                     "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
-                     "title TEXT, "\
-                     "url TEXT, "\
-                     "path TEXT, "\
-                     "cat TEXT, "\
-                     "icon TEXT, "\
-                     "size TEXT,"\
-                     "totalsize TEXT, "\
-                     "status TEXT, "\
-                     "UNIQUE(title, path)"\
-                     ");"
+                        "addon_id integer PRIMARY KEY AUTOINCREMENT, "\
+                        "title TEXT, "\
+                        "url TEXT, "\
+                        "path TEXT, "\
+                        "cat TEXT, "\
+                        "icon TEXT, "\
+                        "size TEXT,"\
+                        "totalsize TEXT, "\
+                        "status TEXT, "\
+                        "UNIQUE(title, path)"\
+                        ");"
         self.dbcur.execute(sql_create)
 
         VSlog('Table initialized')
@@ -175,7 +176,7 @@ class cDb(object):
         # on ne garde l'historique que pour les films, séries, animes, doc, drama
         if disp not in ('1', '2', '3', '5', '9'):
             return
-        
+
         try:
             ex = 'INSERT INTO history (title, disp, icone) VALUES (?, ?, ?)'
             self.dbcur.execute(ex, (title, disp, icon))
@@ -322,7 +323,7 @@ class cDb(object):
             return False
 
     def get_catWatched(self, cat):
-        
+
         sql_select = "SELECT tmdb_id, * FROM watched"
 
         if cat:
@@ -346,7 +347,7 @@ class cDb(object):
                     pass
             VSlog('SQL ERROR : %s' % sql_select)
         return None
-        
+
 
     def del_watched(self, meta):
         title = meta['titleWatched']
@@ -397,9 +398,9 @@ class cDb(object):
             self.dbcur.execute("ALTER TABLE watched add season integer")
         except Exception as e:
             pass
-        
+
         return
-    
+
 
     # ***********************************
     #   Resume fonctions
@@ -483,14 +484,25 @@ class cDb(object):
             sIcon = meta['icon']
 
         try:
-            ex = 'INSERT INTO favorite (title, siteurl, site, fav, cat, icon, fanart) VALUES (?, ?, ?, ?, ?, ?, ?)'
-            self.dbcur.execute(ex, (title, siteurl, meta['site'], meta['fav'], meta['cat'], sIcon, meta['fanart']))
-
+            ex = 'INSERT INTO favorite (title, tmdb_id, siteurl, site, fav, cat, icon, fanart) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            self.dbcur.execute(ex, (title, meta['tmdbId'], siteurl, meta['site'], meta['fav'], meta['cat'], sIcon, meta['fanart']))
             self.db.commit()
 
             dialog().VSinfo(addon().VSlang(30042), meta['title'], 4)
             VSlog('SQL INSERT favorite Successfully - ' + meta['title'])
         except Exception as e:
+            if 'no such column' in str(e) or 'no column named' in str(e) or 'no such table' in str(e):
+
+                # ajout de la nouvelle colonne TMDB_id
+                if "tmdb_id" not in [row[1] for row in self.dbcur.execute("PRAGMA table_info(favorite)")]:
+                    self.dbcur.execute("ALTER TABLE favorite ADD COLUMN tmdb_id TEXT")
+                    self.db.commit()
+                    VSlog('add column : tmdbID')
+
+                # Deuxieme tentative
+                self.dbcur.execute(ex, (title, meta['tmdbId'], siteurl, meta['site'], meta['fav'], meta['cat'], sIcon, meta['fanart']))
+                self.db.commit()
+
             if 'UNIQUE constraint failed' in str(e):
                 dialog().VSinfo(addon().VSlang(30043), meta['title'])
             VSlog('SQL ERROR INSERT : %s' % e)
@@ -498,7 +510,8 @@ class cDb(object):
 
     def get_bookmark(self):
 
-        sql_select = 'SELECT * FROM favorite order by addon_id desc'
+        # getBookmark recherchre la cat à la 6e position
+        sql_select = 'SELECT addon_id, title, siteurl, site, fav, cat, icon, fanart, tmdb_id FROM favorite order by addon_id desc'
 
         try:
             self.dbcur.execute(sql_select)
@@ -630,7 +643,7 @@ class cDb(object):
                 if meta['cat'] == '4' and '_S0' in sTitleWatched:
                     meta['titleWatched'] = meta['titleWatched'].replace('_S0', '_S')
                     return self.del_viewing(meta)
-    
+
                 # on essaie sans la cat, juste le titre
                 if 'cat' in meta:
                     del meta['cat']

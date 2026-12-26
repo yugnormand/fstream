@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/Kodi-fStream/venom-xbmc-addons
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 import copy
 import json
 import threading
@@ -123,11 +123,6 @@ class cGui:
                         oOutputParameterHandler.addParameter('sTmdbId', sTmdbId)
 
         oOutputParameterHandler.addParameter('sFav', sFunction)
-
-        resumeTime = oOutputParameterHandler.getValue('ResumeTime')
-        if resumeTime:
-            oGuiElement.setResumeTime(resumeTime)
-            oGuiElement.setTotalTime(oOutputParameterHandler.getValue('TotalTime'))
 
         # Lecture en cours
         isViewing = oOutputParameterHandler.getValue('isViewing')
@@ -518,8 +513,8 @@ class cGui:
         else:
             videoInfoTag = oListItem.getVideoInfoTag()
             videoInfoTag.setMediaType(data.get('mediatype', ''))
-            videoInfoTag.setSeason(int(data.get('season') or "-1"))
-            videoInfoTag.setEpisode(int(data.get('episode') or "-1"))
+            videoInfoTag.setSeason(int(data.get('season', '-1')))
+            videoInfoTag.setEpisode(int(data.get('episode', '-1')))
             videoInfoTag.setTitle(data.get('title', ""))
             videoInfoTag.setTvShowTitle(data.get('tvshowtitle', ''))
             # oListItem.setInfo(oGuiElement.getType(), data)
@@ -534,7 +529,7 @@ class cGui:
                     pass  # En cas de type exotique, on évite de faire planter le thread
 
             # On RENSEIGNE TOUJOURS les métadonnées, même si un ID TMDb est présent
-            # => le synopsis/local data de fStream/pastebin reste utilisable.
+            # => le synopsis/local data de vStream/pastebin reste utilisable.
             videoInfoTag.setOriginalTitle(data.get('originaltitle', ""))
             videoInfoTag.setPlot(data.get('plot', ""))
             videoInfoTag.setPlotOutline(data.get('tagline', ""))
@@ -920,7 +915,7 @@ class cGui:
 
     def setWatched(self):
         if True:
-            # Use fStream database
+            # Use vStream database
             oInputParameterHandler = cInputParameterHandler()
             sSite = oInputParameterHandler.getValue('sId')
             sSiteUrl = oInputParameterHandler.getValue('siteUrl')
@@ -989,7 +984,7 @@ class cGui:
     def openSettings(self):
         return False
 
-    def showNofication(self, sDesc, sTitle='fStream', iSeconds=3):
+    def showNofication(self, sDesc, sTitle='vStream', iSeconds=3):
         # Pas de notif  lors des recherches globales
         if window(10101).getProperty('search') == 'true':
             return

@@ -17,7 +17,8 @@
         "animesama": {
             "label": "Anime Sama",
             "active": "True",
-            "url": "https://anime-sama.to/"
+            "url_api": "https://anime-sama.tv/api/",
+            "url": "https://anime-sama.tv/"
         },
         "animeultime": {
             "label": "Anime Ultime",
@@ -43,7 +44,7 @@
         "buzzmonclick_com": {
             "label": "BuzzMonClick",
             "active": "False",
-            "url": "https://buzzmonclick.io/category/replay-tv/"
+            "url": "https://buzzmonclick.fr/category/replay-tv/"
         },
         "channelstream": {
             "label": "ChannelStream",
@@ -58,7 +59,7 @@
         },
         "cinestream": {
             "label": "cinestream",
-            "active": "false",
+            "active": "True",
             "url": "https://cinestream.studio/"
         },
         "cloudproxy": {
@@ -69,7 +70,9 @@
         "coflix": {
             "label": "Coflix",
             "active": "True",
-            "url": "https://coflix.esq/"
+            "site_info": "https://coflix.domains/",
+            "url": "https://coflix.red/",
+            "url_api": "https://coflix.red/wp-json/coflix/v1/"
         },
         "cpasmal": {
             "label": "CpasMal",
@@ -99,13 +102,13 @@
         },
         "directfr": {
             "label": "DirectFR",
-            "active": "True",
+            "active": "False",
             "url": "https://directfr.sbs/"
         },
         "direct_stream": {
             "label": "direct-streamfr",
             "active": "True",
-            "url": "https://frembed.casa/"
+            "url": "https://frembed.blog/"
         },
         "dnspython": {
             "label": "DNS Python",
@@ -125,6 +128,7 @@
         "dulourd": {
             "label": "DuLourd",
             "active": "True",
+            "cloudflare": "True",
             "url": "https://www.dulourd.cash/"
         },
         "elitegol": {
@@ -143,7 +147,7 @@
             "label": "Filmoflix",
             "active": "True",
             "cloudflare": "True",
-            "url": "https://filmoflixi.online/"
+            "url": "https://filmoflixi.click/"
         },
         "filmsetvideos": {
             "label": "filmsetvideos",
@@ -196,7 +200,7 @@
         "frenchanimes": {
             "label": "French Animes",
             "active": "True",
-            "url": "https://french-anime.com/"
+            "url": "https://ww1.french-anime.com/"
         },
         "fullmatchtv": {
             "label": "Full Match TV",
@@ -249,8 +253,8 @@
         "livewatch": {
             "label": "livewatch",
             "active": "True",
-            "url": "https://livewatch.top/",
-            "url_api": "https://livewatch.top/api/"
+            "url": "https://livewatch.surf/",
+            "url_api": "https://livewatch.surf/api/"
         },
         "monstream": {
             "label": "Mon Stream",
@@ -261,7 +265,7 @@
         "movix": {
             "label": "movix",
             "active": "True",
-            "url": "https://movix.zip/"
+            "url": "https://movix.free/"
         },
         "mysteriam": {
             "label": "MySteriam",
@@ -313,7 +317,7 @@
             "active": "True",
             "site_info": "https://purstream.wiki/",
             "url_api": "https://api.purstream.sh/api/v1/",
-            "url": "https://purstream.sh/"
+            "url": "https://purstream.now/"
         },
         "radio": {
             "label": "Radio",
@@ -379,6 +383,11 @@
             "active": "True",
             "url": "https://vavoo.to/"
         },
+         "vidzy": {
+            "label": "Vidzy",
+            "active": "True",
+            "url": "https://vidzy.org/"
+        },
         "topstream": {
             "label": "top-stream",
             "active": "False",
@@ -415,14 +424,14 @@
             "label": "Wawacity",
             "active": "False",
             "cloudflare": "True",
-            "url": "https://www.wawacity.skin/"
+            "url": "https://www.wawacity.wine/"
         },
         "wiflix": {
             "label": "WiFlix",
             "active": "True",
             "cloudflare": "False",
             "site_info": "https://www.wiflix-nouvelle-adresse.site/",
-            "url": "https://flemmix.studio/"
+            "url": "https://flemmix.channel/"
         },
         "wilifilm": {
             "label": "Wilifilm",
@@ -432,7 +441,7 @@
         "witv": {
             "label": "Foot Direct - WiTV",
             "active": "True",
-            "url": "https://witv.eu/"
+            "url": "https://witv.channel/"
         },
         "youtitou_com": {
             "label": "YouTitou (Anim\u00e9s)",

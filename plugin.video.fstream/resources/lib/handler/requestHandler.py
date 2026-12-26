@@ -21,14 +21,14 @@ class cRequestHandler:
         self.__sUrl = sUrl
         self.__sRealUrl = ''
         self.__cType = 0
-        self.__aParamaters = {}
-        self.__aParamatersLine = ''
+        self.__aParameters = {}
+        self.__aParametersLine = ''
         self.__aHeaderEntries = {}
         self.__Cookie = {}
         self.removeBreakLines(True)
         self.removeNewLines(True)
         self.__setDefaultHeader()
-        self.__timeout = 20
+        self.__timeout = 10
         self.__bRemoveNewLines = False
         self.__bRemoveBreakLines = False
         self.__sResponseHeader = ''
@@ -106,16 +106,16 @@ class cRequestHandler:
 
     # Ajout un parametre dans la requete
     def addParameters(self, sParameterKey, mParameterValue):
-        self.__aParamaters[sParameterKey] = mParameterValue
+        self.__aParameters[sParameterKey] = mParameterValue
 
     # Ajoute une ligne de parametre
     def addParametersLine(self, mParameterValue):
-        self.__aParamatersLine = mParameterValue
+        self.__aParametersLine = mParameterValue
 
     # egg addMultipartFiled({'sess_id': sId, 'upload_type': 'url', 'srv_tmp_url': sTmp})
     def addMultipartFiled(self, fields):
         mpartdata = MPencode(fields)
-        self.__aParamatersLine = mpartdata[1]
+        self.__aParametersLine = mpartdata[1]
         self.addHeaderEntry('Content-Type', mpartdata[0])
         self.addHeaderEntry('Content-Length', len(mpartdata[1]))
 
@@ -157,14 +157,18 @@ class cRequestHandler:
         self.addHeaderEntry('Accept-Charset', 'ISO-8859-1,utf-8;q=0.7,*;q=0.7')
 
     def __callRequest(self, jsonDecode=False, paramGet=True):
+        isDnsDone = False
         if self.__enableDNS:
-            self.save_getaddrinfo = socket.getaddrinfo
-            socket.getaddrinfo = self.new_getaddrinfo
+            if socket.getaddrinfo != self.new_getaddrinfo:
+                self.save_getaddrinfo = socket.getaddrinfo
+                socket.getaddrinfo = self.new_getaddrinfo
+            else:
+                isDnsDone = True    # déjà passé avec chgt de DNS
 
-        if self.__aParamatersLine:
-            sParameters = self.__aParamatersLine
+        if self.__aParametersLine:
+            sParameters = self.__aParametersLine
         else:
-            sParameters = self.__aParamaters
+            sParameters = self.__aParameters
 
         if (paramGet and self.__cType == cRequestHandler.REQUEST_TYPE_GET):
             if (len(sParameters) > 0):
@@ -221,36 +225,40 @@ class cRequestHandler:
             if 'CERTIFICATE_VERIFY_FAILED' in errorMsg and self.BUG_SSL == False:
                 self.BUG_SSL = True
                 return self.__callRequest(jsonDecode)
+
             # Retry with DNS only if addon is present
-            elif self.__enableDNS == False and ('getaddrinfo failed' in errorMsg or
+            if self.__enableDNS == False and ('getaddrinfo failed' in errorMsg or
                                                     'Failed to establish a new connection' in errorMsg or
                                                     'Failed to resolve' in errorMsg or
                                                     'Timeout' in errorMsg):
-                # Retry with DNS only if addon is present
+                # is DnsPython present ?
                 import xbmcvfs
                 if xbmcvfs.exists('special://home/addons/script.module.dnspython/'):
                     self.__enableDNS = True
-                    return self.__callRequest(jsonDecode)
                 else:
                     error_msg = '%s (%s)' % (addon().VSlang(30470), urlHostName(self.__sUrl))
                     dialog().VSerror(error_msg)
                     sContent = ''
-            else:
-                return ''
+
+            if self.__enableDNS == True and not isDnsDone:
+                return self.__callRequest(jsonDecode)
 
         except RequestException as e:
             if 'CERTIFICATE_VERIFY_FAILED' in str(e) and self.BUG_SSL == False:
                 self.BUG_SSL = True
                 return self.__callRequest(jsonDecode)
-            elif self.__enableDNS == False and 'getaddrinfo failed' in str(e):
+
+            error_msg = None
+            if self.__enableDNS == False and 'getaddrinfo failed' in str(e):
                 # Retry with DNS only if addon is present
                 import xbmcvfs
                 if xbmcvfs.exists('special://home/addons/script.module.dnspython/'):
                     self.__enableDNS = True
-                    return self.__callRequest(jsonDecode)
                 else:
                     error_msg = '%s (%s)' % (addon().VSlang(30470), urlHostName(self.__sUrl))
-            else:
+            if self.__enableDNS == True and not isDnsDone:
+                return self.__callRequest(jsonDecode)
+            elif not error_msg:
                 error_msg = "%s (%s),%s" % (addon().VSlang(30205), e, self.__sUrl)
 
             dialog().VSerror(error_msg)
@@ -323,8 +331,8 @@ class cRequestHandler:
                                     'cmd': 'request.%s' % method.lower(),
                                     'url': self.__sUrl
                                 }
-                                if 'postData' in self.__aParamaters:
-                                    paramJson['postData'] = self.__aParamaters['postData']
+                                if 'postData' in self.__aParameters:
+                                    paramJson['postData'] = self.__aParameters['postData']
 
                                 json_response = post(CLOUDPROXY_ENDPOINT, headers=self.__aHeaderEntries, json=paramJson)
                                 if json_response:

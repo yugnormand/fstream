@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# fStream https://github.com/yugnormand/fstream
+# vStream https://github.com/Kodi-vStream/venom-xbmc-addons
 import re
 import xbmc
 
@@ -17,6 +17,7 @@ from resources.lib.util import cUtil, QuoteSafe
 class cGuiElement:
 
     DEFAULT_FOLDER_ICON = 'library.png'
+    oUtil = cUtil()
 
     def __init__(self):
 
@@ -24,7 +25,7 @@ class cGuiElement:
 
         # self.__sRootArt = cConfig().getRootArt()
         self.__sFunctionName = ''
-        self.__sRootArt = 'special://home/addons/plugin.video.fstream/resources/art/'
+        self.__sRootArt = 'special://home/addons/plugin.video.vstream/resources/art/'
         self.__sType = 'video'
         self.__sMeta = 0
         self.__sTrailer = ''
@@ -35,6 +36,7 @@ class cGuiElement:
         self.__sTitle = ''
         # contient le titre propre
         self.__sCleanTitle = ''
+        self.__bTitleTmdb = False
         # titre considéré Vu
         self.__sTitleWatched = ''
         self.__ResumeTime = 0   # Durée déjà lue de la vidéo
@@ -188,7 +190,7 @@ class cGuiElement:
         return self.__sSiteName
 
     def setFileName(self, sFileName):
-        self.__sFileName = cUtil().titleWatched(sFileName)
+        self.__sFileName = self.oUtil.titleWatched(sFileName)
 
     def getFileName(self):
         return self.__sFileName
@@ -210,7 +212,7 @@ class cGuiElement:
 
         # traitement du titre pour retirer le - quand c'est une Saison. Tiret, tiret moyen et cadratin
         sTitle = sTitle.replace('Season', 'saison').replace('season', 'saison').replace('SEASON', 'saison')\
-                       .replace('Saison', 'saison').replace('SAISON', 'saison')
+                        .replace('Saison', 'saison').replace('SAISON', 'saison')
         #sTitle = sTitle.replace(' - saison', ' saison').replace(' – saison', ' saison')#.replace(' — saison', ' saison')
 
 
@@ -233,7 +235,7 @@ class cGuiElement:
             self.__sCleanTitle = re.sub('\[.+?\]|\(.+?\)', '', sTitle)
             if not self.__sCleanTitle:
                 self.__sCleanTitle = sTitle.replace('[', '').replace(']', '').replace('(', '').replace(')', '')
-        
+
         """ Fin du nettoyage du titre """
 
         # recherche l'année, uniquement si entre caractere special a cause de 2001 odysse de l'espace ou k2000
@@ -255,17 +257,17 @@ class cGuiElement:
 
         # Recherche saisons et episodes si séries ou animes
         sa = ep = ''
-        
+
         if self.__sCat in (2, 3, 4, 8, 9):
-            m = re.search('(|S|saison)(\s?|\.)(\d+)(\s?|\.)(E|Ep|x|\wpisode)(\s?|\.)(\d+)', sTitle, re.UNICODE)
+            m = re.search('(|S|saison)(\s?|\.)(\d+)(\s?|\.|:)(E|Ep|x|\wpisode)(\s?|\.)(\d+)', sTitle, re.UNICODE)
             if m:
                 sa = m.group(3)
                 ep = m.group(7)
-                if ep=='264' or ep=='265':  # echape les codecs X264 et x265
-                    sa = ep = ''
-                else:
-                    sTitle = sTitle.replace(m.group(0), '')
-                    
+                # if ep=='264' or ep=='265':  # echape les codecs X264 et x265
+                #     sa = ep = ''
+                # else:
+                sTitle = sTitle.replace(m.group(0), '')
+
             else:  # Juste l'épisode
                 m = re.search('(^|\s|\.)(E|Ep|\wpisode)(\s?|\.)(\d+)', sTitle, re.UNICODE)
                 if m:
@@ -276,13 +278,13 @@ class cGuiElement:
                     if m:
                         sTitle = sTitle.replace(m.group(0), '')
                         sa = m.group(3)
-    
+
             # enleve les crochets et les parentheses si elles sont vides
             if sa or ep:
                 sTitle = sTitle.replace('()', '').replace('[]', '').replace('- -', '-')
                 # vire espace et - a la fin
                 sTitle = re.sub('[- –_\.\[]+$', '', sTitle)
-    
+
             if sa:
                 self.__Season = sa
                 self.addItemValues('season', self.__Season)
@@ -308,11 +310,11 @@ class cGuiElement:
 
         # Titre unique pour marquer VU (avec numéro de l'épisode pour les séries)
         if sTitle2: # série
-            tvshowtitle = cUtil().getSerieTitre(sTitle)
-            titleWatched = cUtil().titleWatched(tvshowtitle) + '_' + sTitle2
+            tvshowtitle = self.oUtil.getSerieTitre(sTitle)
+            titleWatched = self.oUtil.titleWatched(tvshowtitle) + '_' + sTitle2
             self.addItemValues('tvshowtitle', tvshowtitle)  # nom de la série
         else:
-            titleWatched = cUtil().titleWatched(self.__sCleanTitle)
+            titleWatched = self.oUtil.titleWatched(self.__sCleanTitle)
 
         self.__sTitleWatched = titleWatched.replace(' ', '')
         self.addItemValues('originaltitle', self.__sTitleWatched)
@@ -331,7 +333,7 @@ class cGuiElement:
     # Permet de forcer le titre sans aucun traitement
     def setRawTitle(self, sTitle):
         self.__sCleanTitle = self.__sTitle = sTitle
-        
+
     def setTitle(self, sTitle):
         if isMatrix():
             # Python 3 decode sTitle
@@ -341,11 +343,14 @@ class cGuiElement:
                 pass
         else:
             try:
-                sTitle = str(sTitle.strip().decode('utf-8'))
+                sTitle = str(sTitle.decode('utf-8'))
             except:
                 pass
 
-        self.__sTitle = self.TraiteTitre(sTitle)
+        if self.__sMeta not in (0, 7, 8):
+            self.__sTitle = self.TraiteTitre(sTitle)
+        else:
+            self.__sCleanTitle = self.__sTitle = sTitle
 
     def getTitle(self):
         return self.__sTitle
@@ -355,6 +360,9 @@ class cGuiElement:
 
     def getTitleWatched(self):
         return self.__sTitleWatched
+
+    def setTitleTMDB(self, isTmdb):
+        self.__bTitleTmdb = isTmdb
 
     def setDescription(self, sDescription):
         # Py3
@@ -417,7 +425,7 @@ class cGuiElement:
     def getIcon(self):
         # if 'http' in self.__sIcon:
         #    return UnquotePlus(self.__sIcon)
-        folder = 'special://home/addons/plugin.video.fstream/resources/art'
+        folder = 'special://home/addons/plugin.video.vstream/resources/art'
         path = '/'.join([folder, self.__sIcon])
         # return os.path.join(unicode(self.__sRootArt, 'utf-8'), self.__sIcon)
         return path
@@ -430,20 +438,28 @@ class cGuiElement:
             return
         return self.__aItemValues[sItemKey]
 
+    # Fonctionne pour marquer LU
     def getWatched(self):
+        titleWatched = self.getTitleWatched()
+        if not titleWatched:
+            return False
 
-        # Fonctionne pour marquer lus un dossier
-        if not self.getTitleWatched():
-            return 0
-
-        meta = {'titleWatched': self.getTitleWatched(),
+        meta = {'titleWatched': titleWatched,
                 'site': self.getSiteUrl(),
                 'cat': self.getCat()
                 }
 
+        ret = False
         with cDb() as db:
-            data = db.get_watched(meta)
-        return data
+            resumeTime, totalTime = db.get_resume(meta)
+            if resumeTime:
+                self.setResumeTime(resumeTime)
+                self.setTotalTime(totalTime)
+                ret = True
+            else:
+                ret = db.get_watched(meta)
+
+        return ret
 
     # reprendre les infos de la navigation précédente si elles ne sont pas fournies
     def getInfoLabel(self):
@@ -476,7 +492,7 @@ class cGuiElement:
                 'tvshowtitle': xbmc.getInfoLabel('ListItem.tvshowtitle')
                 }
 
-        
+
         if 'title' in meta and meta['title']:
             meta['title'] = self.getTitle()
         else:   # rien à récupérer
@@ -559,8 +575,8 @@ class cGuiElement:
                 sTitle = tvshowtitle
 
         sType = str(metaType).replace('1', 'movie').replace('2', 'tvshow').replace('3', 'collection')\
-                             .replace('4', 'anime').replace('5', 'season').replace('6', 'episode')\
-                             .replace('7', 'person').replace('8', 'network')
+                                .replace('4', 'anime').replace('5', 'season').replace('6', 'episode')\
+                                .replace('7', 'person').replace('8', 'network')
 
         meta = {}
         try:
@@ -615,12 +631,24 @@ class cGuiElement:
             if url:
                 self.__sThumbnail = url
                 self.__sPoster = url
-    
+
         if 'poster_thumb' in meta:  # aperçu episode
             url = meta.pop('poster_thumb')
             if url:
                 self.__sThumbnail = url
 #                self.__sPoster = url
+
+        if 'logo_path' in meta:
+            url = meta.pop('logo_path')
+            if url:
+                # Rétrocompatibilité: anciennes valeurs en base stockées en chemin relatif TMDB.
+                if str(url).startswith('/'):
+                    url = 'https://image.tmdb.org/t/p/original' + str(url)
+                self.addItemProperties('clearlogo_image', url)
+                if metaType in (1, 3):
+                    self.addItemValues('clearlogo', url)
+                if metaType in (2, 4, 5, 6):
+                    self.addItemValues('tvshow.clearlogo', url)
 
         if 'trailer' in meta and meta['trailer']:
             self.__sTrailer = meta['trailer']
@@ -653,6 +681,8 @@ class cGuiElement:
         return
 
     def getItemValues(self):
+
+        sCat = self.getCat()
         self.addItemValues('title', self.getTitle())
 
         # https://kodi.wiki/view/InfoLabels
@@ -698,6 +728,18 @@ class cGuiElement:
         if self.getMetaAddon() == 'true':
             self.getMetadonne()
 
+            # Pour les saisons, on utilise le titre TMDb
+            if self.__bTitleTmdb:
+                sRealTitle = self.getItemValue('title')
+                if sRealTitle:
+                    if sCat == 4:
+                        sSeasonTitle = sRealTitle.lower()
+                        if 'saison' not in sSeasonTitle and 'season' not in sSeasonTitle:
+                            sRealTitle = '[COLOR %s]S%s[/COLOR] - %s' % (self.sDecoColor, self.getSeason(), sRealTitle)
+
+                self.setRawTitle(sRealTitle)
+
+
         # tmdbid
         if self.getTmdbId():
             self.addItemProperties('TmdbId', str(self.getTmdbId()))
@@ -727,7 +769,6 @@ class cGuiElement:
                 # self.addItemValues('trailer', self.getDefaultTrailer())
 
         # Used only if there is data in db, overwrite getMetadonne()
-        sCat = self.getCat()
         try:
             if sCat and sCat in (1, 2, 3, 4, 5, 8, 9):  # Vérifier seulement si de type média
                 if self.getWatched():
@@ -750,7 +791,7 @@ class cGuiElement:
         if sCat:
             self.addItemProperties('sCat', sCat)
             mediatypes = {1: 'movie', 2: 'tvshow', 3: 'tvshow', 4: 'season', 5: 'video',
-                          6: 'video', 7: 'season', 8: 'episode', 9: 'tvshow'}
+                            6: 'video', 7: 'season', 8: 'episode', 9: 'tvshow'}
             if sCat in mediatypes.keys():
                 mediatype = mediatypes.get(sCat)
                 self.addItemValues('mediatype', mediatype)  # video, movie, tvshow, season, episode, musicvideo
