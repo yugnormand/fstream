@@ -1655,7 +1655,7 @@ class cHome:
         oGui.addDir(
             'cLiveTV',
             'showRoot',
-            '[B]Chaines TV[/B]',
+            '[B]TV (En cours)[/B]',
             'tv.png',
             oOutputParameterHandler,
         )
@@ -1665,7 +1665,7 @@ class cHome:
         oGui.addDir(
             SITE_IDENTIFIER,
             'showIPTVLibrary',
-            'Bibliotheque IPTV',
+            'Bibliotheque IPTV (Test)',
             'tv.png',
             oOutputParameterHandler,
         )
@@ -1675,7 +1675,7 @@ class cHome:
         oGui.addDir(
             SITE_IDENTIFIER,
             'showMenuLiveTV',
-            'Coupe du Monde 2026',
+            'Chaînes Sportives',
             'tv.png',
             oOutputParameterHandler,
         )
